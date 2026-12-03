@@ -497,6 +497,14 @@ selects the environment and defaults to `dev`.
 | `vessel version` | Print the version |
 
 
+## Sponsorship
+
+If you or your company use Vessel, please consider [sponsoring its development](https://github.com/sponsors/rubycdp).
+Sponsorship pays for maintenance, bug fixes and new features.
+
+We don't sell advertising: no backlinks, SEO placements, banners or promotion of any kind in the README, documentation
+or website. Please don't email us about it.
+
 ## License
 
 The gem is available as open source under the terms of the
