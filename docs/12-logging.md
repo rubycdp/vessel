@@ -23,7 +23,7 @@ at the info level the visited urls and the [stats](/docs/vessel/callbacks#stats)
 every 4 seconds, at the error level network issues and errors raised in the
 handlers and the middleware.
 
-To see what the browser does pass `FERRUM_DEBUG=true` or a `logger` to the
+To see what the browser does pass `FERRUM_LOG=*` or a `logger` to the
 [driver](/docs/vessel/drivers):
 
 ```ruby

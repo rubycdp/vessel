@@ -28,9 +28,7 @@ rendered before your handler is called. Options are passed to
 Vessel changes a few Ferrum defaults:
 
 * `timeout: 60`
-* `js_errors: false`
 * `process_timeout: 30`
-* `pending_connection_errors: false`
 * `browser_options: { "ignore-certificate-errors" => nil }`
 
 Passing `browser_options` replaces the default ones, so add
