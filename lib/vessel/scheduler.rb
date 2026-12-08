@@ -15,13 +15,18 @@ module Vessel
       @queue = queue
       @settings = settings
       @driver = Driver::Registry.instance.build(settings)
+      @draining = Concurrent::AtomicBoolean.new
     end
 
     def post(*requests)
       requests.flatten.map do |request|
         Concurrent::Future.execute(executor: pool,
-                                   args: [request]) { |r| queue << driver.go_to(r) }
+                                   args: [request]) { |r| queue << visit(r) }
       end
+    end
+
+    def drain
+      @draining.make_true
     end
 
     def stop
@@ -40,6 +45,14 @@ module Vessel
     end
 
     private
+
+    def visit(request)
+      return driver.go_to(request) unless @draining.true?
+
+      response = Response.new(**request.to_handler)
+      response.rejected = true
+      [response, request]
+    end
 
     def pool
       @pool ||= Concurrent::ThreadPoolExecutor.new(

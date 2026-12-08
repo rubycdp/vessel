@@ -13,9 +13,9 @@ class MyScraper < Vessel::Cargo
   def before(stats); end             # with the initial stats
   def after_change(counter, stats)   # on every stats counter change
   end
-  def info(stats); end               # every 4 seconds, logs the stats by default
+  def info(stats); end               # every 4 seconds and when the run ends
   def after(stats); end              # when the engine is done
-  def before_stop; end               # at exit
+  def before_stop; end               # last, when the run ends
   def on_error(request, error); end  # a request failed, re-raises by default
 end
 ```
@@ -35,15 +35,15 @@ a lot, keep it fast.
 
 #### info(stats)
 
-Called every 4 seconds and at exit, logs the stats by default.
+Called every 4 seconds and when the run ends, logs the stats by default.
 
 #### after(stats)
 
-Called when the engine is done.
+Called when the engine is done, also when the run was stopped with `Ctrl+C`.
 
 #### before_stop
 
-Called at exit.
+Called last, when the run ends, after `after` and the final `info`.
 
 #### on_error(request, error)
 

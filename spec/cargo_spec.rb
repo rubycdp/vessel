@@ -119,6 +119,30 @@ module Vessel
         expect(slow_crawl.callbacks).to eq(%w[before_start after before_stop])
       end
 
+      it "finishes the page in progress and skips the queued one on SIGINT" do
+        expect(stop_slow_crawl("INT")).to be_success
+        expect(slow_crawl.items).to eq(["Page 1", "Page 2"])
+        expect(slow_crawl.callbacks).to eq(%w[before_start after before_stop])
+      end
+
+      it "finishes the page in progress and skips the queued one on SIGTERM" do
+        expect(stop_slow_crawl("TERM")).to be_success
+        expect(slow_crawl.items).to eq(["Page 1", "Page 2"])
+        expect(slow_crawl.callbacks).to eq(%w[before_start after before_stop])
+      end
+
+      it "drops the page in progress on a second SIGINT" do
+        expect(stop_slow_crawl("INT", "INT")).to be_success
+        expect(slow_crawl.items).to eq(["Page 1"])
+        expect(slow_crawl.callbacks).to eq(%w[before_start after before_stop])
+      end
+
+      it "restores the signal handlers it replaced" do
+        slow_crawl.finish
+
+        expect(slow_crawl.lines).to include("trap restored: true\n")
+      end
+
       context "with the ferrum driver" do
         before { crawler.driver(:ferrum) }
 
@@ -152,6 +176,16 @@ module Vessel
       def slow_crawl
         @slow_crawl ||= CrawlProcess.new(File.join(PROJECT_ROOT, "spec/fixtures/slow_pages_crawler.rb"),
                                          "TEST_SERVER_URL" => server.url)
+      end
+
+      def stop_slow_crawl(*signals)
+        slow_crawl.wait_for("item: Page 1")
+        slow_crawl.signal(signals.first)
+        signals.drop(1).each do |s|
+          slow_crawl.wait_for("Engine: stopping")
+          slow_crawl.signal(s)
+        end
+        slow_crawl.finish
       end
 
       def crawl(url = server.url("/pages/1"))

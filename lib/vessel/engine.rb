@@ -6,6 +6,8 @@ module Vessel
   class Engine
     include Stats
 
+    SIGNALS = %w[INT TERM].freeze
+
     def self.run(...)
       new(...).tap(&:run)
     end
@@ -18,37 +20,56 @@ module Vessel
       @queue = SizedQueue.new(settings[:max_threads])
       @scheduler = Scheduler.new(@queue, settings)
       @middleware_scheduler = MiddlewareScheduler.new(settings, &)
+      @stopping = Concurrent::AtomicBoolean.new
     end
 
     def run
-      at_exit do
+      with_signal_traps do
+        crawler_class.new.before_start
+        crawler_class.new.before(stats)
+        @info_task = Concurrent::TimerTask.execute(execution_interval: crawler_class::INFO_INTERVAL) do
+          crawler_class.new.info(stats)
+        end
+        schedule(crawler_class.start_requests)
+        event_loop
+      ensure
+        @info_task&.shutdown
+        shutdown
+        crawler_class.new.after(stats)
         crawler_class.new.info(stats)
         crawler_class.new.before_stop
       end
-
-      trap_sigint
-      crawler_class.new.before_start
-      crawler_class.new.before(stats)
-      @info_task = Concurrent::TimerTask.execute(execution_interval: crawler_class::INFO_INTERVAL) do
-        crawler_class.new.info(stats)
-      end
-      schedule(crawler_class.start_requests)
-      event_loop
-    ensure
-      @info_task&.shutdown
-      scheduler.stop
-      middleware_scheduler.stop
-      crawler_class.new.after(stats)
     end
 
     def parse(url, handler, data = nil)
-      trap_sigint
-      request = crawler_class.build_request(url: url, handler: handler, data: data)
-      schedule(request)
-      event_loop
-    ensure
-      scheduler.stop
-      middleware_scheduler.stop
+      with_signal_traps do
+        request = crawler_class.build_request(url: url, handler: handler, data: data)
+        schedule(request)
+        event_loop
+      ensure
+        shutdown
+      end
+    end
+
+    def stop
+      return unless @stopping.make_true
+
+      Logger.info("Engine: stopping after the requests in progress, press Ctrl+C again to force it")
+      scheduler.drain
+      @queue.close if idle?
+    end
+
+    def kill
+      Logger.info("Engine: forcing to stop")
+      @stopping.make_true
+      @queue.clear
+      @queue.close
+      scheduler.force_kill
+      middleware_scheduler.force_kill
+    end
+
+    def stopping?
+      @stopping.true?
     end
 
     def handle(response, request, error)
@@ -96,8 +117,15 @@ module Vessel
     end
 
     def schedule(*requests)
+      return if stopping?
+
       requests.flatten.size.times { increase(:req_enqueued) }
       scheduler.post(*requests)
+    end
+
+    def shutdown
+      scheduler.stop
+      middleware_scheduler.stop
     end
 
     def process(fields)
@@ -118,14 +146,11 @@ module Vessel
       @queue.close if engine_and_scheduler_idle? && middleware_scheduler.idle?(after: true)
     end
 
-    def trap_sigint
-      trap "SIGINT" do
-        puts "\n\nEngine: terminating...\n\n"
-        @queue.clear
-        @queue.close
-        scheduler.force_kill
-        middleware_scheduler.force_kill
-      end
+    def with_signal_traps
+      previous = SIGNALS.to_h { |s| [s, trap(s) { Thread.new { stopping? ? kill : stop } }] }
+      yield
+    ensure
+      previous&.each { |s, h| trap(s, h || "DEFAULT") }
     end
 
     def event_loop
