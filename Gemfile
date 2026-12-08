@@ -8,5 +8,6 @@ gem "rake", "~> 13.3"
 gem "rspec", "~> 3.13"
 gem "rubocop", "~> 1.93"
 gem "rubocop-rake", require: false
+gem "webrick", "~> 1.9"
 
 gemspec
