@@ -162,9 +162,8 @@ Two drivers ship with Vessel:
 
 * `:ferrum` (default) - a real Chrome driven by
   [Ferrum](https://github.com/rubycdp/ferrum), options are passed to
-  `Ferrum::Browser.new`. Vessel defaults to `timeout: 60`, `js_errors: false`,
-  `process_timeout: 30`, `pending_connection_errors: false` and ignoring
-  certificate errors.
+  `Ferrum::Browser.new`. Vessel defaults to `timeout: 60`,
+  `process_timeout: 30` and ignoring certificate errors.
 * `:mechanize` - plain HTTP requests via
   [Mechanize](https://github.com/sparklemotion/mechanize), no browser and no
   JavaScript, which makes it much faster and lighter. The gem is not installed

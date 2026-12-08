@@ -28,9 +28,7 @@ rendered before your handler is called. Options are passed to
 Vessel changes a few Ferrum defaults:
 
 * `timeout: 60`
-* `js_errors: false`
 * `process_timeout: 30`
-* `pending_connection_errors: false`
 * `browser_options: { "ignore-certificate-errors" => nil }`
 
 Passing `browser_options` replaces the default ones, so add
@@ -42,9 +40,10 @@ You can disable headless mode by passing driver options at runtime:
 MyScraper.run(driver_options: { headless: false })
 ```
 
-Every page is created in the same browser, a page with a
-[proxy](/docs/vessel/proxy) gets its own browser context that is disposed when
-the page is closed. `Ferrum::TimeoutError` and `Ferrum::StatusError` are
+Every page is created in the same browser, in a browser context of its own that
+is disposed when the page is closed, so Chrome doesn't carry cookies from one
+page to the next, Vessel passes them on according to
+[`allow_cookies`](/docs/vessel/headers-cookies#allow_cookiesvalue). `Ferrum::TimeoutError` and `Ferrum::StatusError` are
 retried as [network errors](/docs/vessel/settings#network_error_attemptsvalue).
 
 ## Mechanize

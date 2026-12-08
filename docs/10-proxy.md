@@ -25,8 +25,8 @@ class MyScraper < Vessel::Cargo
 end
 ```
 
-With the `:ferrum` driver every proxied page gets its own browser context, see
-Ferrum's [Proxy](/docs/ferrum/proxy). With the `:mechanize` driver the proxy is
+With the `:ferrum` driver the proxy is set on the browser context of the page,
+see Ferrum's [Proxy](/docs/ferrum/proxy). With the `:mechanize` driver the proxy is
 set on the Mechanize agent of the page.
 
 ## Custom rotation

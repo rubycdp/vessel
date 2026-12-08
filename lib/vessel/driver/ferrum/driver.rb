@@ -9,9 +9,7 @@ module Vessel
       class Driver < ::Vessel::Driver
         DEFAULT_OPTIONS = {
           timeout: 60,
-          js_errors: false,
           process_timeout: 30,
-          pending_connection_errors: false,
           browser_options: { "ignore-certificate-errors" => nil }
         }.freeze
 
@@ -32,9 +30,7 @@ module Vessel
         end
 
         def create_page(proxy: nil)
-          options = {}
-          options.merge!(proxy: proxy) if proxy
-          page = browser.create_page(**options)
+          page = browser.create_page(new_context: true, proxy: proxy)
           Page.new(page, context: browser.contexts[page.context_id])
         end
       end

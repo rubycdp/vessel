@@ -8,7 +8,7 @@ module Vessel
       class Page < Page
         extend Forwardable
 
-        delegate %i[css at_css xpath at_xpath body current_url go_to] => :page
+        delegate %i[css at_css xpath at_xpath go_to] => :page
 
         attr_reader :page
 
@@ -19,8 +19,8 @@ module Vessel
         end
 
         def close
-          @context.dispose if page.use_proxy?
           page.close
+          @context.dispose
         end
 
         def headers=(headers)
@@ -38,7 +38,15 @@ module Vessel
         end
 
         def cookies
-          page.cookies.all.values
+          page.cookies.to_a
+        end
+
+        def body
+          page.html
+        end
+
+        def current_url
+          page.url
         end
 
         def status

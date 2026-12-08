@@ -10,13 +10,25 @@
   Ferrum or a driver of their own
   ([#38](https://github.com/rubycdp/vessel/issues/38)).
 
-* Ruby 3.1 support is dropped, Vessel requires Ruby 3.2 or newer.
+* Ruby 3.1 and 3.2 support is dropped, Vessel requires Ruby 3.3 or newer, the
+  same as Ferrum 1.0.
+
+* Ferrum 1.0 is required. `js_errors` and `pending_connection_errors` are no
+  longer Ferrum options and are dropped from the driver defaults.
 
 ### Changed
 
 * Drivers are loaded when the crawler asks for them instead of when Vessel is
   required, and an unknown driver or a missing driver gem raises
   `Vessel::DriverNotFoundError` with the gem to install.
+* Dependencies are up to date, Ferrum 1.0, Nokogiri 1.19, Addressable 2.10 and
+  concurrent-ruby 1.3.
+
+### Fixed
+
+* `allow_cookies false` drops the cookies a page sets with the `:ferrum` driver
+  too, every page is opened in a browser context of its own instead of sharing
+  the default one where Chrome kept them.
 
 ## 0.3.0 (2026-08-27)
 

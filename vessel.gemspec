@@ -32,12 +32,12 @@ Gem::Specification.new do |s|
     "rubygems_mfa_required" => "true"
   }
 
-  s.required_ruby_version = ">= 3.2"
+  s.required_ruby_version = ">= 3.3"
 
-  s.add_dependency "addressable",     "~> 2.5"
-  s.add_dependency "concurrent-ruby", "~> 1.1"
-  s.add_dependency "ferrum",          "~> 0.18"
+  s.add_dependency "addressable",     "~> 2.10"
+  s.add_dependency "concurrent-ruby", "~> 1.3"
+  s.add_dependency "ferrum",          "~> 1.0"
   s.add_dependency "logger",          "~> 1.5"
-  s.add_dependency "nokogiri",        "~> 1.18"
+  s.add_dependency "nokogiri",        "~> 1.19"
   s.add_dependency "thor",            "~> 1.5"
 end
