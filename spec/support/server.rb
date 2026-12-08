@@ -4,6 +4,7 @@ require "webrick"
 
 class TestServer
   LAST_PAGE = 3
+  SLOW_PAGE_DELAY = 0.5
 
   attr_reader :port, :requested_paths
 
@@ -18,6 +19,10 @@ class TestServer
                                       RequestCallback: ->(r, _) { @requested_paths << r.path })
     @port = @server.config[:Port]
     @server.mount_proc("/pages") { |req, res| page(req, res) }
+    @server.mount_proc("/slow") do |req, res|
+      sleep(SLOW_PAGE_DELAY)
+      page(req, res)
+    end
     @server.mount_proc("/image.png") { |_, r| image(r) }
     Thread.new { @server.start }
   end

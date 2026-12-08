@@ -2,6 +2,7 @@
 
 require "spec_helper"
 require "support/server"
+require "support/crawl_process"
 
 module Vessel
   describe Cargo do
@@ -86,6 +87,8 @@ module Vessel
         end
       end
 
+      after { @slow_crawl&.kill }
+
       it "merges with default settings" do
         allow(Engine).to receive(:run)
         crawler = Class.new(Vessel::Cargo) do
@@ -108,6 +111,12 @@ module Vessel
         expect(crawler.settings[:max_threads]).to eq(5)
         expect(crawler.settings[:headers]).to eq(nil)
         expect(crawler.settings[:domain]).to eq("alabama.com")
+      end
+
+      it "runs to the end with an item block returning nil and calls the stop callbacks" do
+        expect(slow_crawl.finish).to be_success
+        expect(slow_crawl.items).to eq(["Page 1", "Page 2", "Page 3"])
+        expect(slow_crawl.callbacks).to eq(%w[before_start after before_stop])
       end
 
       context "with the ferrum driver" do
@@ -138,6 +147,11 @@ module Vessel
         it("drops the cookies a page sets when they aren't allowed") { expect(cookies_sent_when_denied).to all(eq("")) }
         it("crawls through a proxy") { expect(crawl_through_proxy.map { |i| i[:title] }).to eq(titles) }
         it("retries a request that fails with a network error") { expect(attempts_on_network_error).to eq([1, 2]) }
+      end
+
+      def slow_crawl
+        @slow_crawl ||= CrawlProcess.new(File.join(PROJECT_ROOT, "spec/fixtures/slow_pages_crawler.rb"),
+                                         "TEST_SERVER_URL" => server.url)
       end
 
       def crawl(url = server.url("/pages/1"))

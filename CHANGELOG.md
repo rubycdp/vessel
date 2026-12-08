@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 (unreleased)
+
+### Fixed
+
+* A run never ended when the item block returned `nil`, as in
+  `run { |i| puts i }`.
+
 ## 0.4.0 (2026-12-08)
 
 ### Breaking

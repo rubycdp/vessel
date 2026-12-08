@@ -105,9 +105,9 @@ module Vessel
       middleware_scheduler&.call(fields)&.add_observer(self, :on_item_processed)
     end
 
-    def on_item_processed(_time, value, error)
+    def on_item_processed(_time, _value, error)
       increase(:item_processed)
-      increase(:item_sent) if value && !error
+      increase(:item_sent) unless error
       increase(:item_rejected) if error
 
       if error && !error.is_a?(Middleware::InvalidItemError)
