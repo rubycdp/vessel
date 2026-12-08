@@ -30,9 +30,7 @@ module Vessel
         end
 
         def create_page(proxy: nil)
-          options = {}
-          options.merge!(proxy: proxy) if proxy
-          page = browser.create_page(**options)
+          page = browser.create_page(new_context: true, proxy: proxy)
           Page.new(page, context: browser.contexts[page.context_id])
         end
       end

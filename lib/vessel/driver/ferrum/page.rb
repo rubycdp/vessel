@@ -19,8 +19,8 @@ module Vessel
         end
 
         def close
-          @context.dispose if page.use_proxy?
           page.close
+          @context.dispose
         end
 
         def headers=(headers)

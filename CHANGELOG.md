@@ -24,6 +24,12 @@
 * Dependencies are up to date, Ferrum 1.0, Nokogiri 1.19, Addressable 2.10 and
   concurrent-ruby 1.3.
 
+### Fixed
+
+* `allow_cookies false` drops the cookies a page sets with the `:ferrum` driver
+  too, every page is opened in a browser context of its own instead of sharing
+  the default one where Chrome kept them.
+
 ## 0.3.0 (2026-08-27)
 
 The first release since 2021, the internals were rewritten along the way.
