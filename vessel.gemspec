@@ -14,10 +14,10 @@ Gem::Specification.new do |s|
                     "extract structured data from their pages"
   s.license       = "MIT"
   s.files         = Dir.chdir(__dir__) do
-    tracked = `git ls-files -z bin lib CHANGELOG.md LICENSE README.md`.split("\x0")
+    tracked = `git ls-files -z bin lib sig CHANGELOG.md LICENSE README.md`.split("\x0")
     next tracked unless tracked.empty? # built outside of a git checkout
 
-    Dir.glob("{bin/*,lib/**/*,CHANGELOG.md,LICENSE,README.md}", File::FNM_DOTMATCH)
+    Dir.glob("{bin/*,lib/**/*,sig/**/*,CHANGELOG.md,LICENSE,README.md}", File::FNM_DOTMATCH)
        .grep_v(%r{/\.\.?\z})
   end
   s.bindir        = "bin"

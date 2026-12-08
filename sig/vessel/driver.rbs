@@ -1,0 +1,4 @@
+module Vessel
+  class Driver
+  end
+end

@@ -8,12 +8,32 @@ module Vessel
 
     SIGNALS = %w[INT TERM].freeze
 
+    # Builds an engine and runs the crawl.
+    #
+    # @param (see #initialize)
+    #
+    # @return [Engine] the engine after the run ended
     def self.run(...)
       new(...).tap(&:run)
     end
 
-    attr_reader :crawler_class, :settings, :scheduler, :middleware_scheduler
+    # @return [Class<Cargo>] the crawler being run
+    attr_reader :crawler_class
 
+    # @return [Hash] the crawler's settings
+    attr_reader :settings
+
+    # @return [Scheduler] the scheduler that visits the requests
+    attr_reader :scheduler
+
+    # @return [MiddlewareScheduler] the scheduler that passes the items through the middleware
+    attr_reader :middleware_scheduler
+
+    # @param [Class<Cargo>] klass
+    #   The crawler to run.
+    #
+    # @yield [item] Used instead of the crawler's middleware when given.
+    # @yieldparam [Hash] item
     def initialize(klass, &)
       @crawler_class = klass
       @settings = klass.settings
@@ -23,6 +43,11 @@ module Vessel
       @stopping = Concurrent::AtomicBoolean.new
     end
 
+    # Runs the crawl until no requests and no items are left, or until it's stopped.
+    # The first SIGINT or SIGTERM calls {#stop}, the second one {#kill}, and the
+    # previous signal handlers are restored when the run ends.
+    #
+    # @return [void]
     def run
       with_signal_traps do
         crawler_class.new.before_start
@@ -41,6 +66,14 @@ module Vessel
       end
     end
 
+    # Visits one url and calls the handler with its response, without the run
+    # callbacks.
+    #
+    # @param [String] url
+    # @param [Symbol, String] handler
+    # @param [Hash, nil] data
+    #
+    # @return [void]
     def parse(url, handler, data = nil)
       with_signal_traps do
         request = crawler_class.build_request(url: url, handler: handler, data: data)
@@ -51,6 +84,11 @@ module Vessel
       end
     end
 
+    # Stops the run gracefully: nothing new is scheduled, the requests already
+    # scheduled are skipped, the pages that are loading and the items in the
+    # pipeline are finished, and the run ends with the usual callbacks.
+    #
+    # @return [void]
     def stop
       return unless @stopping.make_true
 
@@ -59,6 +97,10 @@ module Vessel
       @queue.close if idle?
     end
 
+    # Stops the run at once, the pages that are loading and the items in the
+    # pipeline are dropped.
+    #
+    # @return [void]
     def kill
       Logger.info("Engine: forcing to stop")
       @stopping.make_true
@@ -68,10 +110,19 @@ module Vessel
       middleware_scheduler.force_kill
     end
 
+    # @return [Boolean] whether {#stop} or {#kill} was called
     def stopping?
       @stopping.true?
     end
 
+    # Calls the crawler's handler with a response, or its +on_error+ with the
+    # error the request failed with, and schedules or processes what it yields.
+    #
+    # @param [Response] response
+    # @param [Request] request
+    # @param [StandardError, nil] error
+    #
+    # @return [void]
     def handle(response, request, error)
       increase(:res_dequeued)
       return if response.rejected

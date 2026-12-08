@@ -1,0 +1,17 @@
+module Vessel
+  class Scheduler
+    attr_reader driver: Driver
+    attr_reader queue: Thread::SizedQueue
+    attr_reader settings: Hash[Symbol, untyped]
+
+    def initialize: (Thread::SizedQueue queue, Hash[Symbol, untyped] settings) -> void
+    def post: (*Request | Array[Request] requests) -> Array[untyped]
+    def drain: () -> void
+    def stop: () -> void
+    def force_kill: () -> void
+    def idle?: () -> bool
+    def scheduled_task_count: () -> Integer
+    def completed_task_count: () -> Integer
+    def queue_length: () -> Integer
+  end
+end
