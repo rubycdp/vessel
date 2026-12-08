@@ -85,4 +85,36 @@ The first release since 2021, the internals were rewritten along the way.
 
 ## 0.2.0 (2021-03-09)
 
-* Initial public releases, see the git history for the details.
+### Added
+
+* `ferrum` setting to pass options to Ferrum
+  ([#3](https://github.com/rubycdp/vessel/issues/3)).
+* `start_urls` accepts an array.
+* Data can be passed between callbacks.
+* `intercept` to intercept traffic.
+* `start_urls` is optional, the `parse` callback can schedule the first
+  requests instead.
+* `headers` setting in the crawler.
+* `current_url`.
+* Urls can be yielded either as `yield urls` or `yield *urls`.
+
+### Fixed
+
+* The thread pool is initialized when delegate methods are called.
+* The scheduler is stopped when the work is finished.
+
+### Changed
+
+* Thor 1.0 runtime dependency
+  ([#6](https://github.com/rubycdp/vessel/issues/6)).
+
+## 0.1.1 (2020-04-06)
+
+* Settings can be passed to the `run` method.
+* `absolute_url` helper.
+* Fix the case when multiple args are passed.
+* Project skeleton.
+
+## 0.1.0 (2019-09-17)
+
+* Initial release.
