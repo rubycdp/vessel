@@ -5,19 +5,21 @@ require "webrick"
 class TestServer
   LAST_PAGE = 3
 
-  attr_reader :port
+  attr_reader :port, :requested_paths
 
   def self.instance
     @instance ||= new.tap(&:start)
   end
 
   def start
+    @requested_paths = Concurrent::Array.new
     @server = WEBrick::HTTPServer.new(BindAddress: "127.0.0.1", Port: 0,
-                                      Logger: WEBrick::Log.new(File::NULL), AccessLog: [])
+                                      Logger: WEBrick::Log.new(File::NULL), AccessLog: [],
+                                      RequestCallback: ->(r, _) { @requested_paths << r.path })
     @port = @server.config[:Port]
     @server.mount_proc("/pages") { |req, res| page(req, res) }
-    @server.mount_proc("/image.png") { |_, res| image(res) }
-    @thread = Thread.new { @server.start }
+    @server.mount_proc("/image.png") { |_, r| image(r) }
+    Thread.new { @server.start }
   end
 
   def url(path = "")

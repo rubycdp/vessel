@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "spec_helper"
+require "support/server"
 
 module Vessel
   describe Cargo do
@@ -69,6 +70,22 @@ module Vessel
     end
 
     describe ".run" do
+      let(:server) { TestServer.instance }
+      let(:crawler) do
+        Class.new(Cargo) do
+          threads max: 1
+
+          def parse
+            yield({ title: at_css("h1").text, header: at_css("#header").text, cookie: at_css("#cookie").text,
+                    script: at_css("#script").text, status: response.status, size: response.size,
+                    cookies: response.cookies.map { |c| "#{c[:name]}=#{c[:value]}" } })
+
+            link = at_css("a.next")
+            yield request(url: absolute_url(link.attribute("href").to_s)) if link
+          end
+        end
+      end
+
       it "merges with default settings" do
         allow(Engine).to receive(:run)
         crawler = Class.new(Vessel::Cargo) do
@@ -91,6 +108,112 @@ module Vessel
         expect(crawler.settings[:max_threads]).to eq(5)
         expect(crawler.settings[:headers]).to eq(nil)
         expect(crawler.settings[:domain]).to eq("alabama.com")
+      end
+
+      context "with the ferrum driver" do
+        before { crawler.driver(:ferrum) }
+
+        it("follows links and yields an item for every page") { expect(crawl).to match(every_page) }
+        it("runs the scripts of a page") { expect(crawl.map { |i| i[:script] }).to all(eq("executed")) }
+        it("sends the headers") { expect(crawl_with_header.map { |i| i[:header] }).to all(eq("vessel")) }
+        it("sends the cookies from the settings") { expect(crawl_with_cookie.first[:cookie]).to eq("token=secret") }
+        it("yields the cookies every page sets") { expect(crawl.map { |i| i[:cookies] }).to eq(cookies_set) }
+        it("sends the cookies a page sets with the next requests") { expect(cookies_sent(crawl)).to eq(cookies_kept) }
+        it("drops the cookies a page sets when they aren't allowed") { expect(cookies_sent_when_denied).to all(eq("")) }
+        it("crawls through a proxy") { expect(crawl_through_proxy.map { |i| i[:title] }).to eq(titles) }
+        it("retries a request that fails with a network error") { expect(attempts_on_network_error).to eq([1, 2]) }
+        it("loads the images of a page") { expect(paths_requested_by_crawl).to include("/image.png") }
+        it("skips blacklisted resources") { expect(paths_requested_with_blacklist).not_to include("/image.png") }
+      end
+
+      context "with the mechanize driver" do
+        before { crawler.driver(:mechanize) }
+
+        it("follows links and yields an item for every page") { expect(crawl).to match(every_page) }
+        it("leaves the scripts of a page alone") { expect(crawl.map { |i| i[:script] }).to all(eq("")) }
+        it("sends the headers") { expect(crawl_with_header.map { |i| i[:header] }).to all(eq("vessel")) }
+        it("sends the cookies from the settings") { expect(crawl_with_cookie.first[:cookie]).to eq("token=secret") }
+        it("yields the cookies every page sets") { expect(crawl.map { |i| i[:cookies] }).to eq(cookies_set) }
+        it("sends the cookies a page sets with the next requests") { expect(cookies_sent(crawl)).to eq(cookies_kept) }
+        it("drops the cookies a page sets when they aren't allowed") { expect(cookies_sent_when_denied).to all(eq("")) }
+        it("crawls through a proxy") { expect(crawl_through_proxy.map { |i| i[:title] }).to eq(titles) }
+        it("retries a request that fails with a network error") { expect(attempts_on_network_error).to eq([1, 2]) }
+      end
+
+      def crawl(url = server.url("/pages/1"))
+        items = []
+        server.requested_paths.clear
+        crawler.start_urls(url)
+        crawler.run { |i| items << i }
+        items.sort_by { |i| i[:title] }
+      end
+
+      def crawl_with_header
+        crawler.headers("X-Test" => "vessel")
+        crawl
+      end
+
+      def crawl_with_cookie
+        crawler.cookie(name: "token", value: "secret", domain: "127.0.0.1", path: "/")
+        crawl
+      end
+
+      def cookies_sent_when_denied
+        crawler.allow_cookies(false)
+        cookies_sent(crawl)
+      end
+
+      def crawl_through_proxy
+        proxy = Class.new(RoundRobinProxy)
+        proxy.const_set(:PROXIES, [{ host: "127.0.0.1", port: server.port }].freeze)
+        crawler.proxy(proxy)
+        crawl("http://vessel.test/pages/1")
+      end
+
+      def paths_requested_with_blacklist
+        crawler.blacklist([/image\.png/])
+        paths_requested_by_crawl
+      end
+
+      def attempts_on_network_error
+        url = "http://127.0.0.1:#{closed_port}/"
+        errors = []
+        allow(Logger.instance).to receive(:error) { |m| errors << m }
+        crawler.network_error_attempts(2)
+        crawl(url)
+        errors.filter_map { |e| e[/\ADriver: network issue for #{Regexp.escape(url)}, attempt #(\d+)\z/, 1]&.to_i }
+      end
+
+      def paths_requested_by_crawl
+        crawl
+        server.requested_paths.dup
+      end
+
+      def cookies_sent(items)
+        items.map { |i| i[:cookie] }
+      end
+
+      def titles
+        ["Page 1", "Page 2", "Page 3"]
+      end
+
+      def every_page
+        titles.map { |t| a_hash_including(title: t, status: 200, size: be_positive) }
+      end
+
+      def cookies_set
+        [["visited=1"], ["visited=2"], ["visited=3"]]
+      end
+
+      def cookies_kept
+        ["", "visited=1", "visited=2"]
+      end
+
+      def closed_port
+        socket = TCPServer.new("127.0.0.1", 0)
+        socket.addr[1]
+      ensure
+        socket.close
       end
     end
   end
