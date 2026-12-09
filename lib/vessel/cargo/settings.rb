@@ -204,16 +204,6 @@ module Vessel
                         }
                       end
       end
-
-      def to_domain_name(klass)
-        # name&.split("::")&.last&.downcase
-        klass.name.gsub(/[a-zA-Z](?=[A-Z])/, '\0 ').downcase.split.map do |value|
-          next "." if value == "dot"
-          next "-" if value == "dash"
-
-          value
-        end.join
-      end
     end
   end
 end

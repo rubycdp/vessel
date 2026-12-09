@@ -5,6 +5,7 @@
 ### Removed
 
 * `Vessel::Driver::Page#full_response`, nothing used it.
+* `Vessel::Cargo.to_domain_name`, nothing used it.
 
 ## 0.5.0 (2026-12-09)
 

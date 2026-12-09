@@ -8,22 +8,12 @@ require "support/net_http_driver"
 module Vessel
   describe Cargo do
     describe ".domain" do
-      # rubocop:disable Lint/ConstantDefinitionInBlock
-      it "shows default", skip: true do
-        class CrawlerWithoutDomain < Vessel::Cargo
-        end
-        crawler = CrawlerWithoutDomain.new
+      it("sets the domain of the crawler") { expect(crawler_of("example.com").new.domain).to eq("example.com") }
+      it("registers the crawler under the domain") { expect(crawler_of("a.test")).to be(loader.find_crawler("a.test")) }
 
-        expect(crawler.domain).to eq("crawlerwithoutdomain")
-      end
+      def crawler_of(name) = Class.new(Cargo) { domain name }
 
-      it "shows set" do
-        CrawlerWithDomain = Class.new(Vessel::Cargo) { domain "blablabla" }
-        crawler = CrawlerWithDomain.new
-
-        expect(crawler.domain).to eq("blablabla")
-      end
-      # rubocop:enable Lint/ConstantDefinitionInBlock
+      def loader = Vessel.loader
     end
 
     describe ".start_urls" do
