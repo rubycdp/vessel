@@ -8,22 +8,12 @@ require "support/net_http_driver"
 module Vessel
   describe Cargo do
     describe ".domain" do
-      # rubocop:disable Lint/ConstantDefinitionInBlock
-      it "shows default", skip: true do
-        class CrawlerWithoutDomain < Vessel::Cargo
-        end
-        crawler = CrawlerWithoutDomain.new
+      it("sets the domain of the crawler") { expect(crawler_of("example.com").new.domain).to eq("example.com") }
+      it("registers the crawler under the domain") { expect(crawler_of("a.test")).to be(loader.find_crawler("a.test")) }
 
-        expect(crawler.domain).to eq("crawlerwithoutdomain")
-      end
+      def crawler_of(name) = Class.new(Cargo) { domain name }
 
-      it "shows set" do
-        CrawlerWithDomain = Class.new(Vessel::Cargo) { domain "blablabla" }
-        crawler = CrawlerWithDomain.new
-
-        expect(crawler.domain).to eq("blablabla")
-      end
-      # rubocop:enable Lint/ConstantDefinitionInBlock
+      def loader = Vessel.loader
     end
 
     describe ".start_urls" do
@@ -69,6 +59,45 @@ module Vessel
         expect(child.settings[:cookies]).not_to equal(parent.settings[:cookies])
         expect(child.settings[:cookies][0]).not_to equal(parent.settings[:cookies][0])
       end
+    end
+
+    describe "#field" do
+      after { Cargo::FieldType.types.delete(:price) }
+
+      it("yields the fields as the item") { expect(item_of(title_field).first).to eq(title: "Page") }
+      it("takes the value from the block") { expect(item_of(block_field).first).to eq(title: "Page") }
+      it("keeps a service field out of the item") { expect(item_of(service_field).first).to eq({}) }
+      it("passes a service field to the middleware") { expect(item_of(service_field).last.service).to eq(id: 1) }
+      it("stores the field under its new name") { expect(item_of(renamed_field).first).to eq(writer: "Ann") }
+      it("passes the value through its field type") { expect(item_of(price_field).first).to eq(price: 5.0) }
+      it("skips the field type with typing false") { expect(item_of(untyped_price_field).first).to eq(price: "$5") }
+
+      def item_of(declaration)
+        Cargo::FieldType.add(:price) { |v| v.delete("$").to_f }
+        items = []
+        crawler = Class.new(Cargo) do
+          driver :mechanize
+          start_urls TestServer.instance.url("/pages/3")
+          define_method(:parse) do |&yielder|
+            instance_exec(&declaration)
+            yielder.call(fields)
+          end
+        end
+        crawler.run { |hash, fields| items.push(hash, fields) }
+        items
+      end
+
+      def title_field = proc { field :title, value: "Page" }
+
+      def block_field = proc { field(:title) { "Page" } }
+
+      def service_field = proc { field :id, value: 1, service: true }
+
+      def renamed_field = proc { field :author, value: "Ann", rename: { "author" => :writer } }
+
+      def price_field = proc { field :price, value: "$5" }
+
+      def untyped_price_field = proc { field :price, value: "$5", typing: false }
     end
 
     describe ".run" do
@@ -128,6 +157,8 @@ module Vessel
       it("crawls the other pages after a handler raises") { expect(titles_next_to_broken_page).to eq(["Page 3"]) }
       it("passes a request that keeps failing to on_error") { expect(urls_failed_on_closed_port).to match([local_url]) }
       it("logs the error with the default on_error") { expect(errors_logged_on_broken_page).to include(/broken page/) }
+      it("calls the callbacks in order") { expect(callbacks_of_crawl).to eq(callbacks_in_order) }
+      it("raises for an unknown driver") { expect { crawl_with_driver(:nope) }.to raise_error(missing) }
       it("passes every stats counter to the callbacks") { expect(stats_after_crawl.keys).to eq(stats_keys) }
       it("counts the errors in the stats") { expect(stats_after_broken_page).to include(errors: 1) }
       it("re-raises the error on_error raises") { expect { abort_on_broken_page }.to raise_error("broken page") }
@@ -327,6 +358,23 @@ module Vessel
         crawl_broken_page
         logged
       end
+
+      def callbacks_of_crawl
+        called = []
+        callbacks_in_order.uniq.each { |c| crawler.define_method(c) { |*| called << c } }
+        crawler.driver(:mechanize)
+        crawl
+        called
+      end
+
+      def callbacks_in_order = %i[before_start before after info before_stop]
+
+      def crawl_with_driver(name)
+        crawler.driver(name)
+        crawl
+      end
+
+      def missing = DriverNotFoundError
 
       def stats_after_crawl
         stats = {}
