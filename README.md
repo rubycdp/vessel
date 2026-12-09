@@ -37,6 +37,9 @@ gem "mechanize"
 gem "vessel"
 ```
 
+Upgrading from 0.x? [Upgrading to 1.0](docs/14-upgrading.md) lists every
+breaking change.
+
 
 ## A look around
 

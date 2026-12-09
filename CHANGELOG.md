@@ -2,6 +2,8 @@
 
 ## 1.0.0 (unreleased)
 
+[Upgrading to 1.0](docs/14-upgrading.md) lists every breaking change since 0.3.
+
 ### Removed
 
 * `Vessel::Driver::Page#full_response`, nothing used it.
