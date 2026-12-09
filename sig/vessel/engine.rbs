@@ -1,0 +1,25 @@
+module Vessel
+  class Engine
+    module Stats
+    end
+
+    include Stats
+
+    SIGNALS: Array[String]
+
+    def self.run: (singleton(Cargo) klass) ?{ (Hash[Symbol, untyped] item) -> untyped } -> Engine
+
+    attr_reader crawler_class: singleton(Cargo)
+    attr_reader settings: Hash[Symbol, untyped]
+    attr_reader scheduler: Scheduler
+    attr_reader middleware_scheduler: MiddlewareScheduler
+
+    def initialize: (singleton(Cargo) klass) ?{ (Hash[Symbol, untyped] item) -> untyped } -> void
+    def run: () -> void
+    def parse: (String url, Symbol | String handler, ?Hash[Symbol, untyped]? data) -> void
+    def stop: () -> void
+    def kill: () -> void
+    def stopping?: () -> bool
+    def handle: (Response response, Request request, StandardError? error) -> void
+  end
+end

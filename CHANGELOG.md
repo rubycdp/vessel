@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.0 (unreleased)
+
+### Changed
+
+* `Ctrl+C` and `SIGTERM` stop a run gracefully, finishing the pages that are
+  loading and skipping the rest. A second `Ctrl+C` stops it at once.
+* `info` and `before_stop` are called when the run ends instead of at exit.
+
+### Fixed
+
+* A run never ended when the item block returned `nil`, as in
+  `run { |i| puts i }`.
+
 ## 0.4.0 (2026-12-08)
 
 ### Breaking

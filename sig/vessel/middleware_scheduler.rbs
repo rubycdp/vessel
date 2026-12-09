@@ -1,0 +1,4 @@
+module Vessel
+  class MiddlewareScheduler
+  end
+end

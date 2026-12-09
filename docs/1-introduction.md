@@ -100,4 +100,6 @@ to a class. If you yield more than one request they are sent to the driver which
 loads pages in parallel. Thus crawler is lightweight and speedy.
 
 The run ends when there are no requests left to fetch and no items left in the
-pipeline. Press `Ctrl+C` to stop it earlier.
+pipeline. Press `Ctrl+C` (or send `SIGTERM`) to stop it earlier: the pages that
+are loading and the items in the pipeline are finished, the rest is skipped and
+the run ends as usual. Press `Ctrl+C` again to stop at once.

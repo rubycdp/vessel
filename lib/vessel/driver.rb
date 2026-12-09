@@ -32,7 +32,6 @@ module Vessel
       @visited_urls = Concurrent::Map.new { 0 }
       @proxy = settings[:proxy]&.new
       start
-      at_exit { stop }
     end
 
     def start

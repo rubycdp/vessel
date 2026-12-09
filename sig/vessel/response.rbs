@@ -1,0 +1,4 @@
+module Vessel
+  class Response
+  end
+end
