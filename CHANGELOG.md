@@ -10,6 +10,8 @@
 ### Added
 
 * An `errors` stats counter.
+* The log level can be set with the `log_level` setting, the `VESSEL_LOG_LEVEL`
+  environment variable or the `--log-level` CLI option.
 * `Vessel.logger=` to log somewhere else.
 
 ### Changed

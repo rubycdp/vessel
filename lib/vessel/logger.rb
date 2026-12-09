@@ -13,11 +13,12 @@ module Vessel
       # @return [::Logger] the logger Vessel logs to
       attr_writer :instance
 
-      # The logger Vessel logs to, by default to +$stderr+ at the info level.
+      # The logger Vessel logs to, by default to +$stderr+ at the level from the
+      # +VESSEL_LOG_LEVEL+ environment variable or at the info level.
       #
       # @return [::Logger]
       def instance
-        @instance ||= ::Logger.new($stderr, level: :info)
+        @instance ||= ::Logger.new($stderr, level: ENV.fetch("VESSEL_LOG_LEVEL", "info"))
       end
     end
   end

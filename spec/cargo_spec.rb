@@ -150,6 +150,9 @@ module Vessel
       it("counts the errors in the stats") { expect(stats_after_broken_page).to include(errors: 1) }
       it("re-raises the error on_error raises") { expect { abort_on_broken_page }.to raise_error("broken page") }
       it("calls the stop callbacks when on_error raises") { expect(callbacks_on_abort).to eq(%i[after before_stop]) }
+      it("logs at the level of the log_level setting") { expect(log_of_crawl(:debug)).to include(debug_line) }
+      it("puts the log level back after the run") { expect(log_level_after_crawl(:debug)).to eq(::Logger::INFO) }
+      it("prefers VESSEL_LOG_LEVEL to the log_level setting") { expect(log_of_crawl(:debug, "warn")).to be_empty }
 
       context "with the ferrum driver" do
         before { crawler.driver(:ferrum) }
@@ -324,6 +327,34 @@ module Vessel
         crawler.network_error_attempts(2)
         silence_errors
         crawl(server.dropping_url, server.url("/slow/1")).map { |i| i[:title] }
+      end
+
+      def log_of_crawl(level, env_level = nil)
+        crawler.log_level(level)
+        crawler.driver(:mechanize)
+        ENV["VESSEL_LOG_LEVEL"] = env_level
+        with_own_logger { |io| crawl && io.string }
+      ensure
+        ENV.delete("VESSEL_LOG_LEVEL")
+      end
+
+      def log_level_after_crawl(level)
+        crawler.log_level(level)
+        crawler.driver(:mechanize)
+        with_own_logger { crawl && Vessel.logger.level }
+      end
+
+      def with_own_logger
+        io = StringIO.new
+        previous = Vessel.logger
+        Vessel.logger = ::Logger.new(io, level: :info)
+        yield io
+      ensure
+        Vessel.logger = previous
+      end
+
+      def debug_line
+        "Engine: crawler starts processing"
       end
 
       def paths_requested_by_crawl

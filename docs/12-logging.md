@@ -10,10 +10,25 @@ Vessel logs to `$stderr` at the info level, so `$stdout` is left to your items:
 $ vessel start example.com > items.jsonl
 ```
 
-Pass your own logger to log somewhere else or at another level:
+Set the level for a crawler with `log_level`, or at runtime with the
+`VESSEL_LOG_LEVEL` environment variable or the `--log-level` option of
+`vessel start` and `vessel parse`, which take precedence over `log_level`:
 
 ```ruby
-Vessel.logger = Logger.new("log/vessel.log", level: Logger::DEBUG)
+class MyScraper < Vessel::Cargo
+  log_level :debug
+end
+```
+
+```shell
+$ VESSEL_LOG_LEVEL=debug ruby my_scraper.rb
+$ vessel start example.com --log-level=warn
+```
+
+Pass your own logger to log somewhere else:
+
+```ruby
+Vessel.logger = Logger.new("log/vessel.log")
 ```
 
 Any object responding to `debug`, `info`, `warn` and `error` works. Use it from

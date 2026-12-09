@@ -63,6 +63,9 @@ the file name and the domain the same.
 | `vessel parse DOMAIN URL HANDLER --data=key:value` | Fetch one url and call one handler, for debugging |
 | `vessel version` | Print the version |
 
+`vessel start` and `vessel parse` take `--log-level=debug|info|warn|error`, see
+[logging](/docs/vessel/logging).
+
 `vessel parse` fetches a single url and calls a single handler without the
 callbacks, the requests the handler yields are crawled as usual:
 
