@@ -53,12 +53,30 @@ module Vessel
     def url_encode(uri)
       Addressable::URI.encode(uri)
     end
-    alias uri_encode url_encode
 
     def url_decode(uri)
       Addressable::URI.unencode(uri)
     end
-    alias uri_decode url_decode
+
+    # @deprecated Use {#url_encode}, removed in 1.0.
+    #
+    # @param [String] uri
+    #
+    # @return [String] the encoded url
+    def uri_encode(uri)
+      Util.deprecate("uri_encode", "url_encode")
+      url_encode(uri)
+    end
+
+    # @deprecated Use {#url_decode}, removed in 1.0.
+    #
+    # @param [String] uri
+    #
+    # @return [String] the decoded url
+    def uri_decode(uri)
+      Util.deprecate("uri_decode", "url_decode")
+      url_decode(uri)
+    end
 
     def body
       @body ||= Nokogiri::HTML(raw)

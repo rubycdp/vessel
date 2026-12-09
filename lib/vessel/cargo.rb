@@ -52,7 +52,7 @@ module Vessel
     extend Forwardable
 
     delegate %i[at_css css at_xpath xpath absolute_url join_url
-                url url_encode url_decode uri_encode uri_decode
+                url url_encode url_decode
                 data attempt body raw] => :response
 
     attr_reader :settings, :domain, :response, :page, :size
@@ -71,6 +71,26 @@ module Vessel
 
     def parse
       raise NotImplementedError
+    end
+
+    # @deprecated Use {#url_encode}, removed in 1.0.
+    #
+    # @param [String] uri
+    #
+    # @return [String] the encoded url
+    def uri_encode(uri)
+      Util.deprecate("uri_encode", "url_encode")
+      url_encode(uri)
+    end
+
+    # @deprecated Use {#url_decode}, removed in 1.0.
+    #
+    # @param [String] uri
+    #
+    # @return [String] the decoded url
+    def uri_decode(uri)
+      Util.deprecate("uri_decode", "url_decode")
+      url_decode(uri)
     end
 
     private

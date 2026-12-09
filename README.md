@@ -328,8 +328,8 @@ directly:
 * `url`, `data`, `attempt`, `size`, `body`, `raw` - the current url, the data
   attached to the request, which attempt it is, the page size in bytes, the
   Nokogiri document and the raw html
-* `absolute_url`, `join_url`, `url_encode`, `url_decode` (aliased as
-  `uri_encode`, `uri_decode`) - url helpers
+* `absolute_url`, `join_url`, `url_encode`, `url_decode` (`uri_encode`,
+  `uri_decode` are deprecated aliases) - url helpers
 
 `response` and `page` are available as well, `page` being the driver's native
 object, `Ferrum::Page` or `Mechanize::Page`. `response.status` and

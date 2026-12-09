@@ -5,5 +5,7 @@ module Vessel
     def self.start_requests: (?Hash[Symbol, untyped] settings) -> (Request | Array[Request])
 
     def initialize: (?Response? response, ?settings: Hash[Symbol, untyped]) -> void
+    def uri_encode: (String uri) -> String
+    def uri_decode: (String uri) -> String
   end
 end

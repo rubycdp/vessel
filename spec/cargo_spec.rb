@@ -3,6 +3,7 @@
 require "spec_helper"
 require "support/server"
 require "support/crawl_process"
+require "support/deprecation"
 
 module Vessel
   describe Cargo do
@@ -68,6 +69,34 @@ module Vessel
         expect(child.settings[:cookies]).not_to equal(parent.settings[:cookies])
         expect(child.settings[:cookies][0]).not_to equal(parent.settings[:cookies][0])
       end
+    end
+
+    describe "#uri_encode" do
+      include Deprecation
+
+      it("encodes the url") { expect(silence_stderr { crawler.uri_encode("/a b") }).to eq("/a%20b") }
+
+      it "warns that it is deprecated" do
+        expect { crawler.uri_encode("/a b") }.to output(encode_warning(__LINE__)).to_stderr
+      end
+
+      def crawler = Cargo.new(Response.new(url: "https://example.com", handler: :parse))
+
+      def encode_warning(line) = deprecation("uri_encode", "url_encode", line)
+    end
+
+    describe "#uri_decode" do
+      include Deprecation
+
+      it("decodes the url") { expect(silence_stderr { crawler.uri_decode("/a%20b") }).to eq("/a b") }
+
+      it "warns that it is deprecated" do
+        expect { crawler.uri_decode("/a%20b") }.to output(decode_warning(__LINE__)).to_stderr
+      end
+
+      def crawler = Cargo.new(Response.new(url: "https://example.com", handler: :parse))
+
+      def decode_warning(line) = deprecation("uri_decode", "url_decode", line)
     end
 
     describe ".run" do

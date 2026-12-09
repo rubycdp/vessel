@@ -66,7 +66,7 @@ Joins two urls.
 
 #### url_decode(url) : `String`
 
-Encode or decode a url, aliased as `uri_encode` and `uri_decode`.
+Encode or decode a url, `uri_encode` and `uri_decode` are deprecated aliases.
 
 ## Response
 

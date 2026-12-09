@@ -1,5 +1,7 @@
 module Vessel
   class Response
     def callback: () -> Symbol
+    def uri_encode: (String uri) -> String
+    def uri_decode: (String uri) -> String
   end
 end
