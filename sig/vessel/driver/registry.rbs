@@ -1,0 +1,16 @@
+module Vessel
+  class Driver
+    class Registry
+      BUILTIN: Hash[Symbol, { path: String, gem: String }]
+
+      def self.instance: () -> Registry
+
+      attr_reader drivers: Hash[Symbol, singleton(Driver)]
+
+      def initialize: () -> void
+      def register: (Symbol | String name, singleton(Driver) klass) -> singleton(Driver)
+      def fetch: (Symbol | String name) -> singleton(Driver)
+      def build: (Hash[Symbol, untyped] settings) -> Driver
+    end
+  end
+end

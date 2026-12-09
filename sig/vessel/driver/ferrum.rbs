@@ -1,0 +1,17 @@
+module Vessel
+  class Driver
+    module Ferrum
+      class Driver < ::Vessel::Driver
+        DEFAULT_OPTIONS: Hash[Symbol, untyped]
+
+        def create_page: (?proxy: Hash[Symbol, untyped]?) -> Page
+      end
+
+      class Page < ::Vessel::Driver::Page
+        attr_reader page: untyped
+
+        def initialize: (untyped page, context: untyped) -> void
+      end
+    end
+  end
+end

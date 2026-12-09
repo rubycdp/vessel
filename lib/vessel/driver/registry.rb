@@ -4,14 +4,17 @@ require "singleton"
 
 module Vessel
   class Driver
+    # The drivers by name, the built-in ones are loaded the first time they're asked for.
     class Registry
       include Singleton
 
+      # The paths and the gems of the built-in drivers.
       BUILTIN = {
         ferrum: { path: "vessel/driver/ferrum/driver", gem: "ferrum" },
         mechanize: { path: "vessel/driver/mechanize/driver", gem: "mechanize" }
       }.freeze
 
+      # @return [Hash{Symbol => Class<Driver>}] the registered drivers
       attr_reader :drivers
 
       def initialize
