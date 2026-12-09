@@ -445,11 +445,11 @@ The stats hash holds `req_enqueued`, `res_dequeued`, `res_handled`,
 
 ## Logging
 
-Vessel logs to `$stdout` at the debug level. Pass your own logger to change
-that:
+Vessel logs to `$stderr` at the info level, so `$stdout` is left to your items.
+Pass your own logger to log somewhere else or at another level:
 
 ```ruby
-Vessel.logger = Logger.new("log/vessel.log", level: Logger::INFO)
+Vessel.logger = Logger.new("log/vessel.log", level: Logger::DEBUG)
 ```
 
 

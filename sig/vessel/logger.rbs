@@ -1,0 +1,10 @@
+module Vessel
+  class Logger
+    def self.instance: () -> ::Logger
+    def self.instance=: (::Logger logger) -> ::Logger
+    def self.debug: (untyped message) -> true
+    def self.info: (untyped message) -> true
+    def self.warn: (untyped message) -> true
+    def self.error: (untyped message) -> true
+  end
+end

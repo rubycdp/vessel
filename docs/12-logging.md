@@ -4,11 +4,16 @@ sidebar_position: 12
 
 # Logging
 
-Vessel logs to `$stdout` at the debug level. Pass your own logger to change
-that:
+Vessel logs to `$stderr` at the info level, so `$stdout` is left to your items:
+
+```shell
+$ vessel start example.com > items.jsonl
+```
+
+Pass your own logger to log somewhere else or at another level:
 
 ```ruby
-Vessel.logger = Logger.new("log/vessel.log", level: Logger::INFO)
+Vessel.logger = Logger.new("log/vessel.log", level: Logger::DEBUG)
 ```
 
 Any object responding to `debug`, `info`, `warn` and `error` works. Use it from

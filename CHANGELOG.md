@@ -2,6 +2,11 @@
 
 ## 0.5.0 (unreleased)
 
+### Breaking
+
+* Logs go to `$stderr` at the info level instead of `$stdout` at the debug
+  level, and `$stdout.sync` is no longer set globally.
+
 ### Added
 
 * An `errors` stats counter.
