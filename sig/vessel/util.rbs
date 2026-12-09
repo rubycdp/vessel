@@ -1,5 +1,9 @@
 module Vessel
   module Util
+    LIB_DIR: String
+    WARNED_DEPRECATIONS: untyped
+
     def self.deep_clone: [T] (T value) -> T
+    def self.deprecate: (String name, String replacement) -> void
   end
 end

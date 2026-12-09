@@ -90,7 +90,8 @@ pool to work with all your requests with one page per core by default or add
 them to the driver which will load pages in parallel. Thus crawler is
 lightweight and speedy.
 
-`Vessel::Crawler` is an alias for `Vessel::Cargo`, both names work.
+`Vessel::Crawler` is a deprecated alias for `Vessel::Cargo`, it warns and will
+be removed in 1.0.
 
 
 ## Settings

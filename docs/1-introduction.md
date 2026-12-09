@@ -79,7 +79,8 @@ When this finishes you will have a list of the quotes in JSON format in the
 either send the log somewhere else (see [Logging](/docs/vessel/logging)) or
 write your items to a file instead of `$stdout`.
 
-`Vessel::Crawler` is an alias for `Vessel::Cargo`, both names work.
+`Vessel::Crawler` is a deprecated alias for `Vessel::Cargo`, it warns and will
+be removed in 1.0.
 
 ## How it works
 

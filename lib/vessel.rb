@@ -39,6 +39,18 @@ module Vessel
     def logger=(logger)
       Logger.instance = logger
     end
+
+    # Resolves the deprecated `Vessel::Crawler` to {Cargo} with a warning.
+    #
+    # @param [Symbol] name
+    #
+    # @return [Class] the constant
+    def const_missing(name)
+      return super unless name == :Crawler
+
+      Util.deprecate("Vessel::Crawler", "Vessel::Cargo")
+      Cargo
+    end
   end
 end
 

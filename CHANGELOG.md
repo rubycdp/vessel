@@ -22,6 +22,12 @@
 * An error raised in a handler is passed to `on_error`. By default `on_error`
   logs the error, raising there aborts the run and `run` re-raises it.
 
+### Deprecated
+
+Each warns once for every place it's used and will be removed in 1.0:
+
+* `Vessel::Crawler`, use `Vessel::Cargo`.
+
 ### Fixed
 
 * A run never ended when the item block returned `nil`, as in

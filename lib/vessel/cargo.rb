@@ -80,6 +80,4 @@ module Vessel
       self.class.build_request(url: url, settings: settings, **options)
     end
   end
-
-  Crawler = Cargo
 end
