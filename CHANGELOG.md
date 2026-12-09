@@ -18,6 +18,8 @@
 
 * A run never ended when the item block returned `nil`, as in
   `run { |i| puts i }`.
+* A network error no longer restarts the browser, which broke the pages other
+  threads were loading. The url is retried in a new page.
 
 ## 0.4.0 (2026-12-08)
 

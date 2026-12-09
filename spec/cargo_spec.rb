@@ -163,6 +163,7 @@ module Vessel
         it("drops the cookies a page sets when they aren't allowed") { expect(cookies_sent_when_denied).to all(eq("")) }
         it("crawls through a proxy") { expect(crawl_through_proxy.map { |i| i[:title] }).to eq(titles) }
         it("retries a request that fails with a network error") { expect(attempts_on_network_error).to eq([1, 2]) }
+        it("loads the other pages while retrying a network error") { expect(titles_next_to_dropped_page).to eq(titles) }
         it("loads the images of a page") { expect(paths_requested_by_crawl).to include("/image.png") }
         it("skips blacklisted resources") { expect(paths_requested_with_blacklist).not_to include("/image.png") }
       end
@@ -316,6 +317,13 @@ module Vessel
 
       def local_url
         %r{\Ahttp://127\.0\.0\.1:\d+/\z}
+      end
+
+      def titles_next_to_dropped_page
+        crawler.threads(max: 2)
+        crawler.network_error_attempts(2)
+        silence_errors
+        crawl(server.dropping_url, server.url("/slow/1")).map { |i| i[:title] }
       end
 
       def paths_requested_by_crawl

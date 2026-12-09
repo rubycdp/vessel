@@ -281,8 +281,8 @@ end
 ```
 
 How many times a url is retried when the driver raises a network error, e.g. a
-timeout, a socket error or a bad status. The browser is restarted between the
-attempts. Defaults to `5`. When the attempts are exhausted the error is passed
+timeout, a socket error or a bad status. Every attempt loads the url in a new
+page. Defaults to `5`. When the attempts are exhausted the error is passed
 to the [`on_error`](#callbacks) callback.
 
 

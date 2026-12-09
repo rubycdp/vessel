@@ -5,6 +5,7 @@ require "webrick"
 class TestServer
   LAST_PAGE = 3
   SLOW_PAGE_DELAY = 0.5
+  DROP_DELAY = 0.2
 
   attr_reader :port, :requested_paths
 
@@ -31,6 +32,14 @@ class TestServer
     "http://127.0.0.1:#{port}#{path}"
   end
 
+  def dropping_url
+    @dropping_url ||= begin
+      socket = TCPServer.new("127.0.0.1", 0)
+      Thread.new { loop { drop(socket.accept) } }
+      "http://127.0.0.1:#{socket.addr[1]}/"
+    end
+  end
+
   private
 
   def page(req, res)
@@ -51,6 +60,13 @@ class TestServer
         </body>
       </html>
     HTML
+  end
+
+  def drop(connection)
+    Thread.new do
+      sleep(DROP_DELAY)
+      connection.close
+    end
   end
 
   def image(res)

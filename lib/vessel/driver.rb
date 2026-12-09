@@ -74,12 +74,12 @@ module Vessel
         response = Response.new(page: page, attempt: attempt, **request.to_handler)
         [response, request]
       rescue StandardError => e
+        discard(page)
         if network_error?(e)
           Logger.error("Driver: network issue for #{url}, attempt ##{attempt}")
           Logger.error("Driver: #{e.class}: #{e.message}")
           if attempt < settings[:network_error_attempts]
             attempt = visit(url)
-            restart
             retry
           end
         end
@@ -122,6 +122,12 @@ module Vessel
       page.headers = request.headers if request.headers
       page.cookies = request.cookies if request.cookies
       page
+    end
+
+    def discard(page)
+      page&.close
+    rescue StandardError => e
+      Logger.error("Driver: couldn't close the page, #{e.class}: #{e.message}")
     end
 
     def network_error?(error)
