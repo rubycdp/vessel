@@ -61,6 +61,45 @@ module Vessel
       end
     end
 
+    describe "#field" do
+      after { Cargo::FieldType.types.delete(:price) }
+
+      it("yields the fields as the item") { expect(item_of(title_field).first).to eq(title: "Page") }
+      it("takes the value from the block") { expect(item_of(block_field).first).to eq(title: "Page") }
+      it("keeps a service field out of the item") { expect(item_of(service_field).first).to eq({}) }
+      it("passes a service field to the middleware") { expect(item_of(service_field).last.service).to eq(id: 1) }
+      it("stores the field under its new name") { expect(item_of(renamed_field).first).to eq(writer: "Ann") }
+      it("passes the value through its field type") { expect(item_of(price_field).first).to eq(price: 5.0) }
+      it("skips the field type with typing false") { expect(item_of(untyped_price_field).first).to eq(price: "$5") }
+
+      def item_of(declaration)
+        Cargo::FieldType.add(:price) { |v| v.delete("$").to_f }
+        items = []
+        crawler = Class.new(Cargo) do
+          driver :mechanize
+          start_urls TestServer.instance.url("/pages/3")
+          define_method(:parse) do |&yielder|
+            instance_exec(&declaration)
+            yielder.call(fields)
+          end
+        end
+        crawler.run { |hash, fields| items.push(hash, fields) }
+        items
+      end
+
+      def title_field = proc { field :title, value: "Page" }
+
+      def block_field = proc { field(:title) { "Page" } }
+
+      def service_field = proc { field :id, value: 1, service: true }
+
+      def renamed_field = proc { field :author, value: "Ann", rename: { "author" => :writer } }
+
+      def price_field = proc { field :price, value: "$5" }
+
+      def untyped_price_field = proc { field :price, value: "$5", typing: false }
+    end
+
     describe ".run" do
       let(:server) { TestServer.instance }
       let(:crawler) do
