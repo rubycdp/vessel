@@ -128,6 +128,7 @@ module Vessel
       it("crawls the other pages after a handler raises") { expect(titles_next_to_broken_page).to eq(["Page 3"]) }
       it("passes a request that keeps failing to on_error") { expect(urls_failed_on_closed_port).to match([local_url]) }
       it("logs the error with the default on_error") { expect(errors_logged_on_broken_page).to include(/broken page/) }
+      it("passes every stats counter to the callbacks") { expect(stats_after_crawl.keys).to eq(stats_keys) }
       it("counts the errors in the stats") { expect(stats_after_broken_page).to include(errors: 1) }
       it("re-raises the error on_error raises") { expect { abort_on_broken_page }.to raise_error("broken page") }
       it("calls the stop callbacks when on_error raises") { expect(callbacks_on_abort).to eq(%i[after before_stop]) }
@@ -325,6 +326,18 @@ module Vessel
         allow(Logger.instance).to receive(:error) { |m| logged << m }
         crawl_broken_page
         logged
+      end
+
+      def stats_after_crawl
+        stats = {}
+        crawler.driver(:mechanize)
+        crawler.define_method(:after) { |s| stats.merge!(s) }
+        crawl
+        stats
+      end
+
+      def stats_keys
+        %i[req_enqueued res_dequeued res_handled item_pipelined item_processed item_sent item_rejected errors idling]
       end
 
       def stats_after_broken_page
