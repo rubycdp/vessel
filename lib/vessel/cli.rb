@@ -5,13 +5,16 @@ require "pp"
 require "thor"
 
 module Vessel
+  # The +vessel+ command.
   class CLI < Thor
     desc "version", "Print version."
+    # @return [void]
     def version
       puts Vessel::VERSION
     end
 
     desc "list", "List all available crawlers of current project."
+    # @return [void]
     def list
       Vessel.boot
       Vessel.loader.load_crawlers
@@ -19,6 +22,9 @@ module Vessel
     end
 
     desc "settings NAME", "Get the settings for given name."
+    # @param [String] name
+    #
+    # @return [void]
     def settings(name)
       crawler = find_crawler(name)
       settings = crawler.settings
@@ -32,6 +38,9 @@ module Vessel
 
     desc "start NAME", "Start crawling given name."
     method_option :log_level, type: :string, desc: "Log at debug, info, warn or error, overrides VESSEL_LOG_LEVEL."
+    # @param [String] name
+    #
+    # @return [void]
     def start(name)
       crawler = find_crawler(name)
       engine = Engine.new(crawler)
@@ -41,6 +50,11 @@ module Vessel
     desc "parse NAME URL CALLBACK --data=key:value", "Parse given url and call a callback with response."
     method_option :data, type: :hash, default: {}, required: false
     method_option :log_level, type: :string, desc: "Log at debug, info, warn or error, overrides VESSEL_LOG_LEVEL."
+    # @param [String] name
+    # @param [String] url
+    # @param [String] callback
+    #
+    # @return [void]
     def parse(name, url, callback)
       crawler = find_crawler(name)
       engine = Engine.new(crawler)
@@ -49,6 +63,9 @@ module Vessel
     end
 
     desc "new NAME", "Generate new project."
+    # @param [String] name
+    #
+    # @return [void]
     def new(name)
       templates = File.expand_path("skeleton", __dir__)
       FileUtils.cp_r(templates, "./#{name}")
@@ -56,6 +73,10 @@ module Vessel
     end
 
     desc "generate NAME OPTIONS", "Generate crawler skeleton with given name and parameters."
+    # @param [String] name
+    # @param [Array<String>] options
+    #
+    # @return [void]
     def generate(name, *options)
       require "erb"
       Vessel.boot

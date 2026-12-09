@@ -1,4 +1,22 @@
 module Vessel
+  VERSION: String
+
+  class Error < StandardError
+  end
+
+  class NotImplementedError < Error
+  end
+
+  class DriverNotFoundError < Error
+  end
+
+  attr_writer self.loader: Loader
+  attr_writer self.page_snapshot: bool
+
+  def self.boot: () -> bool
+  def self.env: () -> String
+  def self.page_snapshot: () -> bool
+  def self.loader: () -> Loader
   def self.logger: () -> ::Logger
   def self.logger=: (::Logger logger) -> void
 end

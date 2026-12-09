@@ -4,6 +4,7 @@ require "logger"
 require "forwardable"
 
 module Vessel
+  # Where Vessel logs to, see {Vessel.logger=} to replace it.
   class Logger
     class << self
       extend Forwardable

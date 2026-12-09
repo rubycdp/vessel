@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 module Vessel
+  # Helpers shared by the classes of Vessel.
   module Util
     module_function
 

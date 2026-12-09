@@ -30,6 +30,9 @@ module Vessel
       raise NotImplementedError
     end
 
+    # @param [Middleware] other
+    #
+    # @return [Boolean] whether both are instances of the same class
     def ==(other)
       self.class == other.class
     end

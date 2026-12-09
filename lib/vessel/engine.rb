@@ -3,9 +3,12 @@
 require "vessel/engine/stats"
 
 module Vessel
+  # Runs a crawler: schedules its requests, calls its handlers with the responses and
+  # passes the items through the middleware.
   class Engine
     include Stats
 
+    # The signals that stop a run gracefully, a second one stops it at once.
     SIGNALS = %w[INT TERM].freeze
 
     # Builds an engine and runs the crawl.
