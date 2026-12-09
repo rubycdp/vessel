@@ -449,7 +449,7 @@ Vessel logs to `$stdout` at the debug level. Pass your own logger to change
 that:
 
 ```ruby
-Vessel::Logger.instance = Logger.new("log/vessel.log", level: Logger::INFO)
+Vessel.logger = Logger.new("log/vessel.log", level: Logger::INFO)
 ```
 
 

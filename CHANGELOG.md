@@ -5,6 +5,7 @@
 ### Added
 
 * An `errors` stats counter.
+* `Vessel.logger=` to log somewhere else.
 
 ### Changed
 
