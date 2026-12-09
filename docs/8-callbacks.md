@@ -74,4 +74,5 @@ The stats hash holds:
 * `item_processed` - items that went through the middleware
 * `item_sent` - items accepted by the middleware
 * `item_rejected` - items rejected by the middleware
+* `errors` - errors passed to `on_error`
 * `idling` - whether the engine has nothing to do

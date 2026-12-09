@@ -178,6 +178,7 @@ module Vessel
     end
 
     def recover(crawler, request, error)
+      increase(:errors)
       crawler.on_error(request, error) { |*r| dispatch(r, :on_error) }
     end
 

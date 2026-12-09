@@ -439,7 +439,8 @@ end
 ```
 
 The stats hash holds `req_enqueued`, `res_dequeued`, `res_handled`,
-`item_pipelined`, `item_processed`, `item_sent`, `item_rejected` and `idling`.
+`item_pipelined`, `item_processed`, `item_sent`, `item_rejected`, `errors` and
+`idling`.
 
 
 ## Logging

@@ -2,6 +2,10 @@
 
 ## 0.5.0 (unreleased)
 
+### Added
+
+* An `errors` stats counter.
+
 ### Changed
 
 * `Ctrl+C` and `SIGTERM` stop a run gracefully, finishing the pages that are
