@@ -101,5 +101,5 @@ Vessel.page_snapshot = true
 
 Keep in mind that the nodes you get back come from the driver, `Ferrum::Node` or
 `Nokogiri::XML::Node`, and the two don't have the same api. Read the attributes
-with `node[:href]`, that one works everywhere, `node.attribute(:href)` only works
-on the live Chrome page.
+with `node.attribute("href").to_s`, that one works with both, `node[:href]` only
+works on a Nokogiri node.

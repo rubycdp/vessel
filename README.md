@@ -65,7 +65,7 @@ class QuotesToScrapeCom < Vessel::Cargo
     next_page = at_xpath("//li[@class='next']/a[@href]")
     return unless next_page
 
-    yield request(url: absolute_url(next_page[:href]), handler: :parse)
+    yield request(url: absolute_url(next_page.attribute("href").to_s), handler: :parse)
   end
 end
 
@@ -346,8 +346,8 @@ faster when you extract a lot of nodes and don't need to interact with the page.
 
 Keep in mind that the nodes you get back come from the driver, `Ferrum::Node` or
 `Nokogiri::XML::Node`, and the two don't have the same api. Read the attributes
-with `node[:href]`, that one works everywhere, `node.attribute(:href)` only works
-on the live Chrome page.
+with `node.attribute("href").to_s`, that one works with both, `node[:href]` only
+works on a Nokogiri node.
 
 
 ## Fields

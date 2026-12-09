@@ -47,7 +47,7 @@ but not requests and items in one `yield`:
 
 ```ruby
 def parse
-  links = css("a.product").map { |a| request(url: a[:href], handler: :parse_product) }
+  links = css("a.product").map { |a| request(url: a.attribute("href").to_s, handler: :parse_product) }
   yield links
 
   yield({ title: at_css("h1").text })

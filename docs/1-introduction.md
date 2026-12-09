@@ -64,7 +64,7 @@ class QuotesToScrapeCom < Vessel::Cargo
     next_page = at_xpath("//li[@class='next']/a[@href]")
     return unless next_page
 
-    yield request(url: absolute_url(next_page[:href]), handler: :parse)
+    yield request(url: absolute_url(next_page.attribute("href").to_s), handler: :parse)
   end
 end
 
