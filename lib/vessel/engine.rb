@@ -115,12 +115,16 @@ module Vessel
       @stopping.true?
     end
 
-    # Calls the crawler's handler with a response, or its +on_error+ with the
-    # error the request failed with, and schedules or processes what it yields.
+    # Calls the crawler's handler with a response and schedules or processes what
+    # it yields. The error the request failed with, or the one the handler raised,
+    # is passed to the crawler's +on_error+ instead, and an error raised there
+    # aborts the run.
     #
     # @param [Response] response
     # @param [Request] request
     # @param [StandardError, nil] error
+    #
+    # @raise [StandardError] the error +on_error+ raised
     #
     # @return [void]
     def handle(response, request, error)
@@ -129,21 +133,7 @@ module Vessel
 
       crawler = crawler_class.new(response)
       crawler_class.store_cookies(response.cookies) if settings[:allow_cookies]
-      args = error ? [:on_error, request, error] : [request.handler].compact
-      Logger.debug("Engine: crawler starts processing #{response.url} with :#{response.handler}")
-      crawler.send(*args) do |*result|
-        result = result.flatten
-        if result.all?(Request)
-          Logger.debug("Engine: :#{response.handler} enqueued requests #{result.map { |r| r.url.to_s }}")
-          schedule(result)
-        else
-          result.each { |fields| process(fields) }
-        end
-      end
-      Logger.debug("Engine: crawler stopped processing #{response.url}")
-    rescue StandardError => e
-      Logger.error("Engine: there was an issue while processing #{response.url}")
-      Logger.error("Engine: `#{e.class}: #{e.message}`\n#{e.backtrace.join("\n")}")
+      error ? recover(crawler, request, error) : call_handler(crawler, request)
     ensure
       increase(:res_handled)
       response.close
@@ -177,6 +167,28 @@ module Vessel
     def shutdown
       scheduler.stop
       middleware_scheduler.stop
+    end
+
+    def call_handler(crawler, request)
+      Logger.debug("Engine: crawler starts processing #{request.url} with :#{request.handler}")
+      crawler.send(*[request.handler].compact) { |*r| dispatch(r, request.handler) }
+      Logger.debug("Engine: crawler stopped processing #{request.url}")
+    rescue StandardError => e
+      recover(crawler, request, e)
+    end
+
+    def recover(crawler, request, error)
+      crawler.on_error(request, error) { |*r| dispatch(r, :on_error) }
+    end
+
+    def dispatch(result, handler)
+      result = result.flatten
+      if result.all?(Request)
+        Logger.debug("Engine: :#{handler} enqueued requests #{result.map { |r| r.url.to_s }}")
+        schedule(result)
+      else
+        result.each { |f| process(f) }
+      end
     end
 
     def process(fields)
@@ -213,6 +225,10 @@ module Vessel
         handle(response, request, error)
         @queue.close if idle?
       end
+    rescue StandardError => e
+      Logger.error("Engine: aborting the run on `#{e.class}: #{e.message}`")
+      kill
+      raise
     end
   end
 end

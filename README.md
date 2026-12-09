@@ -434,7 +434,7 @@ class MyScraper < Vessel::Cargo
   def info(stats); end             # every 4 seconds and when the run ends
   def after(stats); end            # when the engine is done
   def before_stop; end             # last, when the run ends
-  def on_error(request, error); end # a request failed, re-raises by default
+  def on_error(request, error); end # a request failed or its handler raised
 end
 ```
 
