@@ -69,5 +69,5 @@ yield request(url: url, handler: :parse_status, once: false)
 A request that keeps failing with a network error is retried up to
 [`network_error_attempts`](/docs/vessel/settings#network_error_attemptsvalue)
 times, then the request and the error are passed to
-[`on_error`](/docs/vessel/callbacks#on_errorrequest-error). An error raised in
-a handler is logged and doesn't stop the crawler.
+[`on_error`](/docs/vessel/callbacks#on_errorrequest-error), as is an error
+raised in a handler. By default it logs the error and the crawler goes on.

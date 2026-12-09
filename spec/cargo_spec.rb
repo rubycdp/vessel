@@ -143,6 +143,14 @@ module Vessel
         expect(slow_crawl.lines).to include("trap restored: true\n")
       end
 
+      it("passes the error a handler raises to on_error") { expect(errors_on_broken_page).to eq(broken_page_errors) }
+      it("crawls the other pages after a handler raises") { expect(titles_next_to_broken_page).to eq(["Page 3"]) }
+      it("passes a request that keeps failing to on_error") { expect(urls_failed_on_closed_port).to match([local_url]) }
+      it("logs the error with the default on_error") { expect(errors_logged_on_broken_page).to include(/broken page/) }
+      it("counts the errors in the stats") { expect(stats_after_broken_page).to include(errors: 1) }
+      it("re-raises the error on_error raises") { expect { abort_on_broken_page }.to raise_error("broken page") }
+      it("calls the stop callbacks when on_error raises") { expect(callbacks_on_abort).to eq(%i[after before_stop]) }
+
       context "with the ferrum driver" do
         before { crawler.driver(:ferrum) }
 
@@ -155,6 +163,7 @@ module Vessel
         it("drops the cookies a page sets when they aren't allowed") { expect(cookies_sent_when_denied).to all(eq("")) }
         it("crawls through a proxy") { expect(crawl_through_proxy.map { |i| i[:title] }).to eq(titles) }
         it("retries a request that fails with a network error") { expect(attempts_on_network_error).to eq([1, 2]) }
+        it("loads the other pages while retrying a network error") { expect(titles_next_to_dropped_page).to eq(titles) }
         it("loads the images of a page") { expect(paths_requested_by_crawl).to include("/image.png") }
         it("skips blacklisted resources") { expect(paths_requested_with_blacklist).not_to include("/image.png") }
       end
@@ -188,10 +197,10 @@ module Vessel
         slow_crawl.finish
       end
 
-      def crawl(url = server.url("/pages/1"))
+      def crawl(*urls)
         items = []
         server.requested_paths.clear
-        crawler.start_urls(url)
+        crawler.start_urls(*(urls.empty? ? server.url("/pages/1") : urls))
         crawler.run { |i| items << i }
         items.sort_by { |i| i[:title] }
       end
@@ -230,6 +239,91 @@ module Vessel
         crawler.network_error_attempts(2)
         crawl(url)
         errors.filter_map { |e| e[/\ADriver: network issue for #{Regexp.escape(url)}, attempt #(\d+)\z/, 1]&.to_i }
+      end
+
+      def errors_on_broken_page
+        errors = record_errors
+        crawl_broken_page
+        errors.map { |u, e| [u, e.message] }
+      end
+
+      def titles_next_to_broken_page
+        record_errors
+        crawl_broken_page.map { |i| i[:title] }
+      end
+
+      def urls_failed_on_closed_port
+        errors = record_errors
+        silence_errors
+        crawler.network_error_attempts(1)
+        crawl("http://127.0.0.1:#{closed_port}/")
+        errors.map(&:first)
+      end
+
+      def errors_logged_on_broken_page
+        logged = []
+        allow(Logger.instance).to receive(:error) { |m| logged << m }
+        crawl_broken_page
+        logged
+      end
+
+      def stats_after_broken_page
+        stats = {}
+        crawler.define_method(:after) { |s| stats.merge!(s) }
+        silence_errors
+        crawl_broken_page
+        stats
+      end
+
+      def abort_on_broken_page
+        crawler.define_method(:on_error) { |_, e| raise e }
+        silence_errors
+        crawl_broken_page
+      end
+
+      def callbacks_on_abort
+        called = []
+        crawler.define_method(:after) { |_| called << :after }
+        crawler.define_method(:before_stop) { called << :before_stop }
+        abort_on_broken_page
+      rescue RuntimeError
+        called
+      end
+
+      def crawl_broken_page
+        crawler.prepend(Module.new do
+          def parse
+            raise "broken page" if at_css("h1").text == "Page 2"
+
+            super
+          end
+        end)
+        crawl(server.url("/pages/2"), server.url("/pages/3"))
+      end
+
+      def record_errors
+        errors = []
+        crawler.define_method(:on_error) { |r, e| errors << [r.url.to_s, e] }
+        errors
+      end
+
+      def silence_errors
+        allow(Logger.instance).to receive(:error)
+      end
+
+      def broken_page_errors
+        [[server.url("/pages/2"), "broken page"]]
+      end
+
+      def local_url
+        %r{\Ahttp://127\.0\.0\.1:\d+/\z}
+      end
+
+      def titles_next_to_dropped_page
+        crawler.threads(max: 2)
+        crawler.network_error_attempts(2)
+        silence_errors
+        crawl(server.dropping_url, server.url("/slow/1")).map { |i| i[:title] }
       end
 
       def paths_requested_by_crawl

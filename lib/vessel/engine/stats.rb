@@ -10,7 +10,7 @@ module Vessel
           req_enqueued: req_enqueued.value, res_dequeued: res_dequeued.value,
           res_handled: res_handled.value, item_pipelined: item_pipelined.value,
           item_processed: item_processed.value, item_sent: item_sent.value,
-          item_rejected: item_rejected.value, idling: idle?
+          item_rejected: item_rejected.value, errors: errors.value, idling: idle?
         }
       end
 
@@ -45,6 +45,10 @@ module Vessel
 
       def item_rejected
         @item_rejected ||= Concurrent::AtomicFixnum.new
+      end
+
+      def errors
+        @errors ||= Concurrent::AtomicFixnum.new
       end
     end
   end

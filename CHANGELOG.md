@@ -2,16 +2,24 @@
 
 ## 0.5.0 (unreleased)
 
+### Added
+
+* An `errors` stats counter.
+
 ### Changed
 
 * `Ctrl+C` and `SIGTERM` stop a run gracefully, finishing the pages that are
   loading and skipping the rest. A second `Ctrl+C` stops it at once.
 * `info` and `before_stop` are called when the run ends instead of at exit.
+* An error raised in a handler is passed to `on_error`. By default `on_error`
+  logs the error, raising there aborts the run and `run` re-raises it.
 
 ### Fixed
 
 * A run never ended when the item block returned `nil`, as in
   `run { |i| puts i }`.
+* A network error no longer restarts the browser, which broke the pages other
+  threads were loading. The url is retried in a new page.
 
 ## 0.4.0 (2026-12-08)
 

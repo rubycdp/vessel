@@ -1,4 +1,18 @@
 module Vessel
   class Driver
+    def self.driver_name: (Symbol name) -> void
+    def self.direct_network_errors: () -> Array[Class]
+    def self.indirect_network_errors: () -> Array[Class]
+
+    attr_reader browser: untyped
+    attr_reader settings: Hash[Symbol, untyped]
+    attr_reader proxy: untyped
+
+    def initialize: (Hash[Symbol, untyped] settings) -> void
+    def start: () -> void
+    def stop: () -> void
+    def create_page: (?proxy: Hash[Symbol, untyped]?) -> untyped
+    def restart: () -> void
+    def go_to: (Request request) -> ([Response, Request] | [Response, Request, StandardError])
   end
 end

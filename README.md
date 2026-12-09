@@ -281,8 +281,8 @@ end
 ```
 
 How many times a url is retried when the driver raises a network error, e.g. a
-timeout, a socket error or a bad status. The browser is restarted between the
-attempts. Defaults to `5`. When the attempts are exhausted the error is passed
+timeout, a socket error or a bad status. Every attempt loads the url in a new
+page. Defaults to `5`. When the attempts are exhausted the error is passed
 to the [`on_error`](#callbacks) callback.
 
 
@@ -434,12 +434,13 @@ class MyScraper < Vessel::Cargo
   def info(stats); end             # every 4 seconds and when the run ends
   def after(stats); end            # when the engine is done
   def before_stop; end             # last, when the run ends
-  def on_error(request, error); end # a request failed, re-raises by default
+  def on_error(request, error); end # a request failed or its handler raised
 end
 ```
 
 The stats hash holds `req_enqueued`, `res_dequeued`, `res_handled`,
-`item_pipelined`, `item_processed`, `item_sent`, `item_rejected` and `idling`.
+`item_pipelined`, `item_processed`, `item_sent`, `item_rejected`, `errors` and
+`idling`.
 
 
 ## Logging
