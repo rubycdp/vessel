@@ -76,9 +76,8 @@ puts JSON.generate(quotes)
 
 Save this to `quotes.rb` file and run `bundle exec ruby quotes.rb > quotes.json`.
 When this finishes you will have a list of the quotes in JSON format in the
-`quotes.json` file. Vessel logs to `$stdout` at the debug level by default, so
-either send the log somewhere else (see [Logging](#logging)) or write your items
-to a file instead of `$stdout`.
+`quotes.json` file. Vessel logs to `$stderr`, so the log doesn't end up in your
+items, see [Logging](#logging).
 
 How it all works? First Vessel using the driver goes to one or more urls in
 `start_urls`, in our case it's only one. After the page is loaded with all the

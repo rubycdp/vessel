@@ -75,9 +75,8 @@ puts JSON.generate(quotes)
 
 Save this to `quotes.rb` file and run `bundle exec ruby quotes.rb > quotes.json`.
 When this finishes you will have a list of the quotes in JSON format in the
-`quotes.json` file. Vessel logs to `$stdout` at the debug level by default, so
-either send the log somewhere else (see [Logging](/docs/vessel/logging)) or
-write your items to a file instead of `$stdout`.
+`quotes.json` file. Vessel logs to `$stderr`, so the log doesn't end up in your
+items, see [Logging](/docs/vessel/logging).
 
 `Vessel::Crawler` is an alias for `Vessel::Cargo`, both names work.
 
