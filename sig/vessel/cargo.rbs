@@ -1,4 +1,9 @@
 module Vessel
   class Cargo
+    def self.run: (?Hash[Symbol, untyped]? settings) ?{ (Hash[Symbol, untyped] item) -> untyped } -> Engine
+    def self.build_request: (url: String?, ?settings: Hash[Symbol, untyped], **untyped options) -> Request
+    def self.start_requests: (?Hash[Symbol, untyped] settings) -> (Request | Array[Request])
+
+    def initialize: (?Response? response, ?settings: Hash[Symbol, untyped]) -> void
   end
 end

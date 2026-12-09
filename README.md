@@ -116,7 +116,7 @@ useful:
 | [`log_level`](#logging) | Level Vessel logs at during the run |
 
 Every setting can also be passed at runtime to `.run`, which merges it on top of
-the class-level ones:
+a copy of the class-level ones for that run, the class is left unchanged:
 
 ```ruby
 QuotesToScrapeCom.run(delay: 2, max_threads: 1)
@@ -224,8 +224,9 @@ end
 ```
 
 Supported keys are `name`, `value`, `domain`, `path`, `httponly`, `secure` and
-`expires`. By default cookies collected from a response are stored and sent with
-the following requests, `allow_cookies false` turns that off.
+`expires`. By default cookies collected from a response are merged by name,
+domain and path and sent with the following requests, `allow_cookies false`
+turns that off.
 
 ### threads
 

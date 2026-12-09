@@ -24,6 +24,7 @@ class TestServer
       sleep(SLOW_PAGE_DELAY)
       page(req, res)
     end
+    @server.mount_proc("/set") { |req, res| set_cookie(req, res) }
     @server.mount_proc("/image.png") { |_, r| image(r) }
     Thread.new { @server.start }
   end
@@ -60,6 +61,13 @@ class TestServer
         </body>
       </html>
     HTML
+  end
+
+  def set_cookie(req, res)
+    name = req.path.split("/").last
+    res["Content-Type"] = "text/html"
+    res["Set-Cookie"] = "#{name}=1; Path=/"
+    res.body = "<html><body><h1>Set #{name}</h1></body></html>"
   end
 
   def drop(connection)

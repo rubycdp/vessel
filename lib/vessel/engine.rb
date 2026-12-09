@@ -20,7 +20,7 @@ module Vessel
     # @return [Class<Cargo>] the crawler being run
     attr_reader :crawler_class
 
-    # @return [Hash] the crawler's settings
+    # @return [Hash] the settings of the run, a copy of the crawler's ones
     attr_reader :settings
 
     # @return [Scheduler] the scheduler that visits the requests
@@ -32,11 +32,14 @@ module Vessel
     # @param [Class<Cargo>] klass
     #   The crawler to run.
     #
+    # @param [Hash, nil] overrides
+    #   Merged on top of a copy of the crawler's settings for this run.
+    #
     # @yield [item] Used instead of the crawler's middleware when given.
     # @yieldparam [Hash] item
-    def initialize(klass, &)
+    def initialize(klass, overrides = nil, &)
       @crawler_class = klass
-      @settings = klass.settings
+      @settings = Util.deep_clone(klass.settings).merge(Hash(overrides))
       @queue = SizedQueue.new(settings[:max_threads])
       @scheduler = Scheduler.new(@queue, settings)
       @middleware_scheduler = MiddlewareScheduler.new(settings, &)
@@ -51,19 +54,19 @@ module Vessel
     # @return [void]
     def run
       within_run do
-        crawler_class.new.before_start
-        crawler_class.new.before(stats)
+        new_crawler.before_start
+        new_crawler.before(stats)
         @info_task = Concurrent::TimerTask.execute(execution_interval: crawler_class::INFO_INTERVAL) do
-          crawler_class.new.info(stats)
+          new_crawler.info(stats)
         end
-        schedule(crawler_class.start_requests)
+        schedule(crawler_class.start_requests(settings))
         event_loop
       ensure
         @info_task&.shutdown
         shutdown
-        crawler_class.new.after(stats)
-        crawler_class.new.info(stats)
-        crawler_class.new.before_stop
+        new_crawler.after(stats)
+        new_crawler.info(stats)
+        new_crawler.before_stop
       end
     end
 
@@ -77,7 +80,7 @@ module Vessel
     # @return [void]
     def parse(url, handler, data = nil)
       within_run do
-        request = crawler_class.build_request(url: url, handler: handler, data: data)
+        request = crawler_class.build_request(url: url, handler: handler, data: data, settings: settings)
         schedule(request)
         event_loop
       ensure
@@ -132,8 +135,8 @@ module Vessel
       increase(:res_dequeued)
       return if response.rejected
 
-      crawler = crawler_class.new(response)
-      crawler_class.store_cookies(response.cookies) if settings[:allow_cookies]
+      crawler = new_crawler(response)
+      store_cookies(response.cookies) if settings[:allow_cookies]
       error ? recover(crawler, request, error) : call_handler(crawler, request)
     ensure
       increase(:res_handled)
@@ -168,6 +171,14 @@ module Vessel
     def shutdown
       scheduler.stop
       middleware_scheduler.stop
+    end
+
+    def store_cookies(cookies)
+      settings[:cookies] = (Array(cookies) + Array(settings[:cookies])).uniq { |c| c.values_at(:name, :domain, :path) }
+    end
+
+    def new_crawler(response = nil)
+      crawler_class.new(response, settings: settings)
     end
 
     def call_handler(crawler, request)

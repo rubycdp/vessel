@@ -7,12 +7,28 @@ require "vessel/cargo/callbacks"
 
 module Vessel
   class Cargo
+    # Runs the crawler with a copy of its settings, the class settings are left
+    # unchanged.
+    #
+    # @param [Hash, nil] settings
+    #   Merged on top of the class settings for this run only.
+    #
+    # @yield [item] Used instead of the crawler's middleware when given.
+    # @yieldparam [Hash] item
+    #
+    # @return [Engine] the engine after the run ended
     def self.run(settings = nil, &)
-      self.settings.merge!(Hash(settings))
-      Engine.run(self, &)
+      Engine.run(self, settings, &)
     end
 
-    def self.build_request(url:, **options)
+    # @param [String, nil] url
+    # @param [Hash] settings
+    #   The settings to take the delay, the cookies and the headers from.
+    # @param [Hash] options
+    #   Passed to {Request#initialize}.
+    #
+    # @return [Request]
+    def self.build_request(url:, settings: self.settings, **options)
       Request.new(url: url,
                   delay: settings[:delay],
                   cookies: settings[:cookies],
@@ -20,14 +36,14 @@ module Vessel
                   **options)
     end
 
-    def self.start_requests
-      return build_request(url: nil) if settings[:start_urls].empty?
+    # @param [Hash] settings
+    #   The settings to take the start urls from.
+    #
+    # @return [Request, Array<Request>] the requests the run starts with
+    def self.start_requests(settings = self.settings)
+      return build_request(url: nil, settings: settings) if settings[:start_urls].empty?
 
-      settings[:start_urls].map { |u, h| build_request(url: u, handler: h) }
-    end
-
-    def self.store_cookies(cookies)
-      settings[:cookies] = cookies
+      settings[:start_urls].map { |u, h| build_request(url: u, handler: h, settings: settings) }
     end
 
     include Callbacks
@@ -41,8 +57,12 @@ module Vessel
 
     attr_reader :settings, :domain, :response, :page, :size
 
-    def initialize(response = nil)
-      @settings = self.class.settings
+    # @param [Response, nil] response
+    #   The response the handler is called with, none for the callbacks.
+    # @param [Hash] settings
+    #   The settings of the run.
+    def initialize(response = nil, settings: self.class.settings)
+      @settings = settings
       @domain = settings[:domain]
       @response = response
       @page = response&.page
@@ -57,7 +77,7 @@ module Vessel
 
     def request(url:, encode: true, **options)
       url = absolute_url(url, encode: encode)
-      self.class.build_request(url: url, **options)
+      self.class.build_request(url: url, settings: settings, **options)
     end
   end
 

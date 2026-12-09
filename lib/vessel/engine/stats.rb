@@ -16,7 +16,7 @@ module Vessel
 
       def increase(name)
         send(name).increment
-        @crawler_class.new.after_change(name, stats)
+        new_crawler.after_change(name, stats)
       end
 
       def req_enqueued

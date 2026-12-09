@@ -9,7 +9,7 @@ describe Vessel::Engine do
 
   describe ".new" do
     it { expect(engine.crawler_class).to be(crawler_class) }
-    it { expect(engine.settings).to be(crawler_class.settings) }
+    it { expect(engine.settings).to eq(crawler_class.settings) }
     it { expect(engine.middleware_scheduler).to be_a(Vessel::MiddlewareScheduler) }
     it { expect(engine.scheduler).to be_a(Vessel::Scheduler) }
   end
@@ -115,7 +115,7 @@ describe Vessel::Engine do
     it "creates a new crawler instance and calls #parse to process the response" do
       engine.handle(response, request, error)
 
-      expect(crawler_class).to have_received(:new).with(response)
+      expect(crawler_class).to have_received(:new).with(be(response), settings: engine.settings)
       expect(crawler).to have_received(:parse)
     end
 

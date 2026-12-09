@@ -54,9 +54,10 @@ A [request](/docs/vessel/requests) can override them with `cookies:`.
 
 #### allow_cookies(value)
 
-By default cookies collected from a response replace the crawler cookies and are
-sent with the following requests, so a session started on one page is kept for
-the next ones. `allow_cookies false` turns that off.
+By default cookies collected from a response are merged into the cookies of the
+run, a cookie with the same name, domain and path is replaced, and they are sent
+with the following requests, so a session started on one page is kept for the
+next ones. `allow_cookies false` turns that off.
 
 ```ruby
 class MyScraper < Vessel::Cargo
