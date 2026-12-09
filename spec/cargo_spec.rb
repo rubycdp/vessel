@@ -3,6 +3,7 @@
 require "spec_helper"
 require "support/server"
 require "support/crawl_process"
+require "support/net_http_driver"
 
 module Vessel
   describe Cargo do
@@ -134,6 +135,8 @@ module Vessel
       it("puts the log level back after the run") { expect(log_level_after_crawl(:debug)).to eq(::Logger::INFO) }
       it("prefers VESSEL_LOG_LEVEL to the log_level setting") { expect(log_of_crawl(:debug, "warn")).to be_empty }
 
+      it("crawls with a custom driver") { expect(crawl_with_custom_driver).to match(every_page) }
+
       context "with the ferrum driver" do
         before { crawler.driver(:ferrum) }
 
@@ -188,6 +191,11 @@ module Vessel
         crawler.start_urls(*(urls.empty? ? server.url("/pages/1") : urls))
         crawler.run(settings) { |i| items << i }
         items.sort_by { |i| i[:title] }
+      end
+
+      def crawl_with_custom_driver
+        crawler.driver(:net_http)
+        crawl
       end
 
       def runtime_settings_sent

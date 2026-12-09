@@ -11,7 +11,7 @@ module Vessel
     def initialize: (Hash[Symbol, untyped] settings) -> void
     def start: () -> void
     def stop: () -> void
-    def create_page: (?proxy: Hash[Symbol, untyped]?) -> untyped
+    def create_page: (?proxy: Hash[Symbol, untyped]?) -> Page
     def restart: () -> void
     def go_to: (Request request) -> ([Response, Request] | [Response, Request, StandardError])
   end
