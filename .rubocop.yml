@@ -64,3 +64,8 @@ Metrics/PerceivedComplexity:
 
 Lint/AmbiguousRegexpLiteral:
   Enabled: false
+
+Style/OneClassPerFile:
+  Exclude:
+    - "examples/*.rb"
+    - "spec/**/*"

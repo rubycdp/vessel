@@ -80,6 +80,18 @@ items, see [Logging](/docs/vessel/logging).
 
 `Vessel::Crawler` is an alias for `Vessel::Cargo`, both names work.
 
+More runnable crawlers live in
+[examples](https://github.com/rubycdp/vessel/tree/main/examples):
+
+| Example | What it shows |
+| --- | --- |
+| [ferrum.rb](https://github.com/rubycdp/vessel/blob/main/examples/ferrum.rb) | Chrome with the default `:ferrum` driver, following the pagination of a tag |
+| [mechanize.rb](https://github.com/rubycdp/vessel/blob/main/examples/mechanize.rb) | Plain HTTP with the `:mechanize` driver, a second handler for the author pages, each visited once |
+| [javascript.rb](https://github.com/rubycdp/vessel/blob/main/examples/javascript.rb) | A page written by JavaScript, crawled with both drivers: Chrome finds the quotes, Mechanize doesn't |
+| [custom_driver.rb](https://github.com/rubycdp/vessel/blob/main/examples/custom_driver.rb) | A driver of your own on top of `Net::HTTP` and Nokogiri |
+
+Run one from a checkout of the repository with `bundle exec ruby examples/ferrum.rb`.
+
 ## How it works
 
 First Vessel using the driver goes to one or more urls in `start_urls`, in our
