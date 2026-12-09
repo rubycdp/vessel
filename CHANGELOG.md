@@ -27,6 +27,8 @@
 Each warns once for every place it's used and will be removed in 1.0:
 
 * `Vessel::Crawler`, use `Vessel::Cargo`.
+* The `callback:` request option and `Request#callback`, `Response#callback`,
+  use `handler`.
 
 ### Fixed
 

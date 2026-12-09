@@ -3,6 +3,7 @@
 require "forwardable"
 require "nokogiri"
 require "addressable/uri"
+require "vessel/util"
 
 module Vessel
   class Response
@@ -29,7 +30,13 @@ module Vessel
       end
     end
 
-    alias callback handler
+    # @deprecated Use {#handler}, removed in 1.0.
+    #
+    # @return [Symbol] the handler
+    def callback
+      Util.deprecate("callback", "handler")
+      handler
+    end
 
     def absolute_url(relative, encode: true)
       if encode

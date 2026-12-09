@@ -16,12 +16,19 @@ module Vessel
       @delay = delay.is_a?(Range) ? rand(delay) : delay
       @cookies = cookies
       @headers = headers
+      deprecate("callback:", "handler:") if callback
       @handler = handler || callback || DEFAULT_HANDLER
       @data = deep_clone(data) || {}
       @once = once
     end
 
-    alias callback handler
+    # @deprecated Use {#handler}, removed in 1.0.
+    #
+    # @return [Symbol] the handler
+    def callback
+      deprecate("callback", "handler")
+      handler
+    end
 
     def stub?
       !url

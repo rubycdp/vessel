@@ -307,7 +307,7 @@ end
 | Option | Description |
 | --- | --- |
 | `url` | Absolute or relative url, resolved against the current page |
-| `handler` | Method to call with the response, `:parse` by default, `callback` is an alias |
+| `handler` | Method to call with the response, `:parse` by default, `callback` is a deprecated alias |
 | `data` | Arbitrary hash carried over to the response, deep-copied |
 | `delay` | Overrides the crawler `delay` for this request |
 | `headers` | Overrides the crawler `headers` for this request |

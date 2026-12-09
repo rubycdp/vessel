@@ -22,7 +22,7 @@ end
 * options `Hash`
   * :url `String` absolute or relative url, resolved against the current page
   * :handler `Symbol` method to call with the response, `:parse` by default,
-    `:callback` is an alias
+    `:callback` is a deprecated alias
   * :data `Hash` arbitrary data carried over to the response, deep-copied
   * :delay `Numeric` | `Range` overrides the crawler
     [delay](/docs/vessel/settings#delayvalue) for this request

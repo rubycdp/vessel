@@ -1,4 +1,5 @@
 module Vessel
   class Request
+    def callback: () -> Symbol
   end
 end
