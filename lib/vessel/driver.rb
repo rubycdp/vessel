@@ -6,10 +6,16 @@ require "vessel/driver/registry"
 
 module Vessel
   class Driver
+    # Registers the driver under a name for the +driver+ setting.
+    #
+    # @param [Symbol] name
+    #
+    # @return [void]
     def self.driver_name(name)
       Registry.instance.register(name, self)
     end
 
+    # @return [Array<Class<Exception>>] the errors that are retried as network errors
     def self.direct_network_errors
       [
         ::Net::HTTPFatalError,
@@ -20,12 +26,23 @@ module Vessel
       ].freeze
     end
 
+    # @return [Array<Class<Exception>>] the errors that are retried as network
+    #   errors when they are the +cause+ of the raised one
     def self.indirect_network_errors
       [].freeze
     end
 
-    attr_reader :browser, :settings, :proxy
+    # @return [Object, nil] the browser the driver started, if it uses one
+    attr_reader :browser
 
+    # @return [Hash] the crawler's settings
+    attr_reader :settings
+
+    # @return [Proxy, nil] the proxy rotation from the +proxy+ setting
+    attr_reader :proxy
+
+    # @param [Hash] settings
+    #   The crawler's settings.
     def initialize(settings)
       @last_request = nil
       @settings = settings
@@ -34,23 +51,44 @@ module Vessel
       start
     end
 
+    # Starts the browser or the client.
+    #
+    # @return [void]
     def start
       raise NotImplementedError
     end
 
+    # Stops the browser or the client.
+    #
+    # @return [void]
     def stop
       raise NotImplementedError
     end
 
+    # @param [Hash, nil] proxy
+    #   The +host+, +port+, +user+ and +password+ of the proxy to load the page through.
+    #
+    # @return [Page] a new page
     def create_page(proxy: nil)
       raise NotImplementedError
     end
 
+    # Stops and starts the browser or the client.
+    #
+    # @return [void]
     def restart
       stop
       start
     end
 
+    # Loads the request's url in a new page, retrying it on a network error up to
+    # +network_error_attempts+ times. A url already visited is rejected unless the
+    # request sets +once: false+.
+    #
+    # @param [Request] request
+    #
+    # @return [Array(Response, Request), Array(Response, Request, StandardError)]
+    #   the response and the request, and the error when the request failed
     def go_to(request)
       url = request.url.to_s
       response = Response.new(**request.to_handler)
