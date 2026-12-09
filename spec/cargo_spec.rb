@@ -157,6 +157,8 @@ module Vessel
       it("crawls the other pages after a handler raises") { expect(titles_next_to_broken_page).to eq(["Page 3"]) }
       it("passes a request that keeps failing to on_error") { expect(urls_failed_on_closed_port).to match([local_url]) }
       it("logs the error with the default on_error") { expect(errors_logged_on_broken_page).to include(/broken page/) }
+      it("calls the callbacks in order") { expect(callbacks_of_crawl).to eq(callbacks_in_order) }
+      it("raises for an unknown driver") { expect { crawl_with_driver(:nope) }.to raise_error(missing) }
       it("passes every stats counter to the callbacks") { expect(stats_after_crawl.keys).to eq(stats_keys) }
       it("counts the errors in the stats") { expect(stats_after_broken_page).to include(errors: 1) }
       it("re-raises the error on_error raises") { expect { abort_on_broken_page }.to raise_error("broken page") }
@@ -356,6 +358,23 @@ module Vessel
         crawl_broken_page
         logged
       end
+
+      def callbacks_of_crawl
+        called = []
+        callbacks_in_order.uniq.each { |c| crawler.define_method(c) { |*| called << c } }
+        crawler.driver(:mechanize)
+        crawl
+        called
+      end
+
+      def callbacks_in_order = %i[before_start before after info before_stop]
+
+      def crawl_with_driver(name)
+        crawler.driver(name)
+        crawl
+      end
+
+      def missing = DriverNotFoundError
 
       def stats_after_crawl
         stats = {}
