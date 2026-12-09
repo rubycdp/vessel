@@ -1,4 +1,24 @@
 module Vessel
   class Request
+    include Util
+
+    DEFAULT_HANDLER: Symbol
+
+    attr_reader url: untyped
+    attr_reader handler: Symbol | String
+    attr_reader data: Hash[Symbol, untyped]
+    attr_reader delay: Numeric
+    attr_reader cookies: Array[Hash[Symbol, untyped]]?
+    attr_reader headers: Hash[String, String]?
+    attr_reader once: bool
+
+    def initialize: (
+      ?url: String?, ?callback: (Symbol | String)?, ?handler: (Symbol | String)?, ?delay: Numeric | Range[Numeric],
+      ?cookies: Array[Hash[Symbol, untyped]]?, ?headers: Hash[String, String]?, ?data: Hash[Symbol, untyped]?, ?once: bool
+    ) -> void
+    def callback: () -> (Symbol | String)
+    def stub?: () -> bool
+    def to_handler: () -> { url: untyped, data: Hash[Symbol, untyped], handler: Symbol | String }
+    def ==: (Request other) -> bool
   end
 end
