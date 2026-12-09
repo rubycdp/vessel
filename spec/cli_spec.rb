@@ -6,12 +6,14 @@ require "tmpdir"
 
 module Vessel
   describe CLI do
-    def cli(*args) = described_class.start(args.map(&:to_s))
+    let(:page_url) { TestServer.instance.url("/pages/3") }
+    let(:tmpdir) { Dir.mktmpdir }
 
-    def in_tmpdir(&) = Dir.mktmpdir { |d| Dir.chdir(d, &) }
+    before { allow(Vessel).to receive(:boot) }
 
-    def define_crawler(name, &)
-      url = TestServer.instance.url("/pages/3")
+    after { FileUtils.remove_entry(tmpdir) }
+
+    def define_crawler(name, url = page_url, &)
       Class.new(Cargo) do
         domain name
         driver :mechanize
@@ -21,101 +23,101 @@ module Vessel
     end
 
     describe "#version" do
-      it("prints the version") { expect { cli(:version) }.to output("#{Vessel::VERSION}\n").to_stdout }
+      it "prints the version" do
+        expect { described_class.start(["version"]) }.to output("#{Vessel::VERSION}\n").to_stdout
+      end
     end
 
     describe "#new" do
-      it("copies the project skeleton") { expect(files_of_new_project).to include("config/boot.rb", "Gemfile") }
-      it("adds the folders for the crawlers") { expect(files_of_new_project).to include("crawlers", "lib/helpers") }
+      before do
+        allow($stdout).to receive(:puts)
+        Dir.chdir(tmpdir) { described_class.start(%w[new demo]) }
+      end
 
-      def files_of_new_project
-        in_tmpdir do
-          silence_stdout { cli(:new, "demo") }
-          Dir.chdir("demo") { Dir["**/*"] }
-        end
+      it "copies the project skeleton" do
+        expect(Dir.children(File.join(tmpdir, "demo"))).to include("config", "Gemfile")
+        expect(File).to exist(File.join(tmpdir, "demo/config/boot.rb"))
+      end
+
+      it "adds the folders for the crawlers" do
+        expect(File).to be_directory(File.join(tmpdir, "demo/crawlers"))
+        expect(File).to be_directory(File.join(tmpdir, "demo/lib/helpers"))
       end
     end
 
     describe "#generate" do
-      it("writes a crawler for the domain") { expect(generated_crawler).to include("ExampleCom < ApplicationCrawler") }
-      it("starts the crawler at the domain") { expect(generated_crawler).to include('start_urls "https://example.com"') }
+      let(:crawler_file) { File.join(tmpdir, "crawlers/example.com.rb") }
 
-      def generated_crawler
-        allow(Vessel).to receive(:boot)
-        in_tmpdir do
-          Dir.mkdir("crawlers")
-          cli(:generate, "example.com")
-          File.read("crawlers/example.com.rb")
-        end
+      before do
+        Dir.mkdir(File.join(tmpdir, "crawlers"))
+        Dir.chdir(tmpdir) { described_class.start(["generate", "example.com"]) }
+      end
+
+      it "writes a crawler for the domain" do
+        expect(File.read(crawler_file)).to include("class ExampleCom < ApplicationCrawler", 'domain "example.com"')
+      end
+
+      it "starts the crawler at the domain" do
+        expect(File.read(crawler_file)).to include('start_urls "https://example.com"')
       end
     end
 
     describe "#list" do
-      it("prints the names of the crawlers") { expect { list_with("a.test") }.to output(/^a\.test$/).to_stdout }
+      it "prints the names of the crawlers" do
+        define_crawler("a.test")
 
-      def list_with(name)
-        allow(Vessel).to receive(:boot)
-        define_crawler(name)
-        in_tmpdir { cli(:list) }
+        expect { Dir.chdir(tmpdir) { described_class.start(["list"]) } }.to output(/^a\.test$/).to_stdout
       end
     end
 
     describe "#settings" do
-      it("prints the settings of the crawler") { expect { settings_of("s.test") }.to output(/Delay: 0/).to_stdout }
-      it("prints the start urls") { expect { settings_of("s.test") }.to output(%r{/pages/3}).to_stdout }
+      before { define_crawler("s.test") }
 
-      def settings_of(name)
-        allow(Vessel).to receive(:boot)
-        define_crawler(name)
-        cli(:settings, name)
+      it "prints the settings of the crawler" do
+        expect { described_class.start(["settings", "s.test"]) }.to output(/Delay: 0\nAllow cookies: true/).to_stdout
+      end
+
+      it "prints the start urls" do
+        expect { described_class.start(["settings", "s.test"]) }.to output(/#{Regexp.escape(page_url)}/).to_stdout
       end
     end
 
     describe "#parse" do
-      it("calls the handler with the response") { expect { parse_page }.to output("Page 3 humor\n").to_stdout }
-
-      def parse_page
-        allow(Vessel).to receive(:boot)
+      it "calls the handler with the response of the url" do
         define_crawler("parse.test") do
-          define_method(:parse_title) { puts "#{at_css('h1').text} #{data[:category]}" }
+          def parse_title = puts("#{at_css('h1').text} #{data[:category]}")
         end
-        cli(:parse, "parse.test", TestServer.instance.url("/pages/3"), :parse_title, "--data=category:humor")
+
+        expect { described_class.start(["parse", "parse.test", page_url, "parse_title", "--data=category:humor"]) }
+          .to output("Page 3 humor\n").to_stdout
       end
     end
 
     describe "#start" do
-      it("logs at the level from --log-level") { expect(log_of_start("--log-level=debug")).to include(debug_line) }
-      it("logs at the info level without --log-level") { expect(log_of_start).not_to include(debug_line) }
+      let(:log) { StringIO.new }
+      let!(:default_logger) { Vessel.logger }
 
-      def log_of_start(*options)
-        allow(Vessel).to receive(:boot)
-        define_crawler("cli.test") { define_method(:parse) { nil } }
-        capture_log { cli(:start, "cli.test", *options) }
-      ensure
+      before do
+        Vessel.logger = ::Logger.new(log, level: :info)
+        define_crawler("cli.test") { def parse = nil }
+      end
+
+      after do
+        Vessel.logger = default_logger
         ENV.delete("VESSEL_LOG_LEVEL")
       end
 
-      def capture_log
-        io = StringIO.new
-        previous = Vessel.logger
-        Vessel.logger = ::Logger.new(io, level: :info)
-        yield
-        io.string
-      ensure
-        Vessel.logger = previous
+      it "logs at the level from --log-level" do
+        described_class.start(["start", "cli.test", "--log-level=debug"])
+
+        expect(log.string).to include("Engine: crawler starts processing")
       end
 
-      def debug_line
-        "Engine: crawler starts processing"
-      end
-    end
+      it "logs at the info level without --log-level" do
+        described_class.start(["start", "cli.test"])
 
-    def silence_stdout
-      previous = $stdout
-      $stdout = StringIO.new
-      yield
-    ensure
-      $stdout = previous
+        expect(log.string).not_to include("Engine: crawler starts processing")
+      end
     end
   end
 end
