@@ -136,7 +136,7 @@ module Vessel
       return if response.rejected
 
       crawler = new_crawler(response)
-      settings[:cookies] = response.cookies if settings[:allow_cookies]
+      store_cookies(response.cookies) if settings[:allow_cookies]
       error ? recover(crawler, request, error) : call_handler(crawler, request)
     ensure
       increase(:res_handled)
@@ -171,6 +171,10 @@ module Vessel
     def shutdown
       scheduler.stop
       middleware_scheduler.stop
+    end
+
+    def store_cookies(cookies)
+      settings[:cookies] = (Array(cookies) + Array(settings[:cookies])).uniq { |c| c.values_at(:name, :domain, :path) }
     end
 
     def new_crawler(response = nil)

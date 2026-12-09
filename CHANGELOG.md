@@ -29,6 +29,8 @@
 * `run(settings)` merged the settings into the class for good, and the cookies a
   run received were sent by the next runs. Every run now gets its own copy of
   the settings.
+* The cookies of a response replaced all the cookies of the run, so the cookies
+  of the pages handled before were lost. They're merged by name, domain and path.
 * A network error no longer restarts the browser, which broke the pages other
   threads were loading. The url is retried in a new page.
 

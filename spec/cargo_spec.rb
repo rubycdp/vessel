@@ -144,6 +144,7 @@ module Vessel
         it("yields the cookies every page sets") { expect(crawl.map { |i| i[:cookies] }).to eq(cookies_set) }
         it("sends the cookies a page sets with the next requests") { expect(cookies_sent(crawl)).to eq(cookies_kept) }
         it("drops the cookies a page sets when they aren't allowed") { expect(cookies_sent_when_denied).to all(eq("")) }
+        it("keeps the cookies of every page") { expect(cookies_sent_after_two_pages).to eq(%w[a=1 b=1]) }
         it("crawls through a proxy") { expect(crawl_through_proxy.map { |i| i[:title] }).to eq(titles) }
         it("retries a request that fails with a network error") { expect(attempts_on_network_error).to eq([1, 2]) }
         it("loads the other pages while retrying a network error") { expect(titles_next_to_dropped_page).to eq(titles) }
@@ -161,6 +162,7 @@ module Vessel
         it("yields the cookies every page sets") { expect(crawl.map { |i| i[:cookies] }).to eq(cookies_set) }
         it("sends the cookies a page sets with the next requests") { expect(cookies_sent(crawl)).to eq(cookies_kept) }
         it("drops the cookies a page sets when they aren't allowed") { expect(cookies_sent_when_denied).to all(eq("")) }
+        it("keeps the cookies of every page") { expect(cookies_sent_after_two_pages).to eq(%w[a=1 b=1]) }
         it("crawls through a proxy") { expect(crawl_through_proxy.map { |i| i[:title] }).to eq(titles) }
         it("retries a request that fails with a network error") { expect(attempts_on_network_error).to eq([1, 2]) }
       end
@@ -224,6 +226,17 @@ module Vessel
       def cookies_sent_when_denied
         crawler.allow_cookies(false)
         cookies_sent(crawl)
+      end
+
+      def cookies_sent_after_two_pages
+        crawler.prepend(Module.new do
+          def parse
+            return yield(request(url: "/pages/3")) if url.path == "/set/b"
+
+            super if url.path == "/pages/3"
+          end
+        end)
+        crawl(server.url("/set/a"), server.url("/set/b")).first[:cookie].split("; ").sort
       end
 
       def crawl_through_proxy

@@ -224,8 +224,9 @@ end
 ```
 
 Supported keys are `name`, `value`, `domain`, `path`, `httponly`, `secure` and
-`expires`. By default cookies collected from a response are stored and sent with
-the following requests, `allow_cookies false` turns that off.
+`expires`. By default cookies collected from a response are merged by name,
+domain and path and sent with the following requests, `allow_cookies false`
+turns that off.
 
 ### threads
 
