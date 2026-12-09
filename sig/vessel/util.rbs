@@ -1,0 +1,5 @@
+module Vessel
+  module Util
+    def self.deep_clone: [T] (T value) -> T
+  end
+end

@@ -116,7 +116,7 @@ useful:
 | [`log_level`](#logging) | Level Vessel logs at during the run |
 
 Every setting can also be passed at runtime to `.run`, which merges it on top of
-the class-level ones:
+a copy of the class-level ones for that run, the class is left unchanged:
 
 ```ruby
 QuotesToScrapeCom.run(delay: 2, max_threads: 1)

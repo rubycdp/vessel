@@ -39,7 +39,8 @@ end
 ## Runtime settings
 
 Every setting can also be passed at runtime to `.run`, which merges it on top of
-the class-level ones. Use the keys of the `settings` hash:
+a copy of the class-level ones for that run, the class is left unchanged. Use the
+keys of the `settings` hash:
 
 ```ruby
 QuotesToScrapeCom.run(delay: 2, max_threads: 1)
@@ -48,9 +49,11 @@ QuotesToScrapeCom.run(driver_options: { headless: false })
 
 Available keys are `domain`, `start_urls`, `driver_name`, `driver_options`,
 `delay`, `min_threads`, `max_threads`, `network_error_attempts`, `headers`,
-`cookies`, `allow_cookies`, `middleware`, `proxy`, `blacklist` and `whitelist`.
+`cookies`, `allow_cookies`, `middleware`, `proxy`, `blacklist`, `whitelist` and
+`log_level`.
 
-Settings are also available as `settings` inside a crawler and a middleware.
+Settings are also available as `settings` inside a crawler and a middleware, they
+hold the settings of the current run.
 
 #### domain(value)
 

@@ -89,29 +89,9 @@ module Vessel
 
       after { @slow_crawl&.kill }
 
-      it "merges with default settings" do
-        allow(Engine).to receive(:run)
-        crawler = Class.new(Vessel::Cargo) do
-          domain "blabla.com"
-          start_urls "http://www.blabla.com"
-          threads max: 5
-        end
-
-        crawler.run(domain: "alabama.com",
-                    start_urls: ["http://www1.alabama.com",
-                                 "http://www2.alabama.com"])
-
-        expect(crawler.settings[:delay]).to eq(0)
-        expect(crawler.settings[:start_urls]).to eq([
-          "http://www1.alabama.com",
-          "http://www2.alabama.com"
-        ])
-        expect(crawler.settings[:middleware]).to eq([])
-        expect(crawler.settings[:min_threads]).to eq(1)
-        expect(crawler.settings[:max_threads]).to eq(5)
-        expect(crawler.settings[:headers]).to eq(nil)
-        expect(crawler.settings[:domain]).to eq("alabama.com")
-      end
+      it("runs with the settings passed to it on top of the class ones") { expect(runtime_settings_sent).to eq(sent) }
+      it("leaves the class settings unchanged") { expect(class_headers_after_runtime_settings).to be_nil }
+      it("starts every run without the cookies of the previous one") { expect(cookie_sent_on_second_run).to eq("") }
 
       it "runs to the end with an item block returning nil and calls the stop callbacks" do
         expect(slow_crawl.finish).to be_success
@@ -200,12 +180,35 @@ module Vessel
         slow_crawl.finish
       end
 
-      def crawl(*urls)
+      def crawl(*urls, **settings)
         items = []
         server.requested_paths.clear
         crawler.start_urls(*(urls.empty? ? server.url("/pages/1") : urls))
-        crawler.run { |i| items << i }
+        crawler.run(settings) { |i| items << i }
         items.sort_by { |i| i[:title] }
+      end
+
+      def runtime_settings_sent
+        crawler.driver(:mechanize)
+        crawler.cookie(name: "token", value: "secret", domain: "127.0.0.1", path: "/")
+        item = crawl(headers: { "X-Test" => "runtime" }).first
+        item.values_at(:header, :cookie)
+      end
+
+      def class_headers_after_runtime_settings
+        crawler.driver(:mechanize)
+        crawl(headers: { "X-Test" => "runtime" })
+        crawler.settings[:headers]
+      end
+
+      def cookie_sent_on_second_run
+        crawler.driver(:mechanize)
+        crawl
+        crawl.first[:cookie]
+      end
+
+      def sent
+        %w[runtime token=secret]
       end
 
       def crawl_with_header

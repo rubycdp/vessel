@@ -26,6 +26,9 @@
 
 * A run never ended when the item block returned `nil`, as in
   `run { |i| puts i }`.
+* `run(settings)` merged the settings into the class for good, and the cookies a
+  run received were sent by the next runs. Every run now gets its own copy of
+  the settings.
 * A network error no longer restarts the browser, which broke the pages other
   threads were loading. The url is retried in a new page.
 

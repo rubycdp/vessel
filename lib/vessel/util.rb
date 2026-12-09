@@ -2,6 +2,13 @@
 
 module Vessel
   module Util
+    module_function
+
+    # Copies the nested hashes and arrays of a value, the other objects are shared.
+    #
+    # @param [Object] value
+    #
+    # @return [Object] the copy
     def deep_clone(value)
       case value
       when Hash
