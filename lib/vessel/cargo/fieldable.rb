@@ -6,11 +6,23 @@ require "vessel/cargo/fields"
 
 module Vessel
   class Cargo
+    # The instance methods to declare fields in a handler.
     module Fieldable
+      # @return [Fields] the fields declared so far
       def fields
         @fields ||= Fields.new
       end
 
+      # Declares a field.
+      #
+      # @param [Symbol, String] name
+      # @param [Hash] rest
+      #   +:value+, +:service+ to keep the field out of the item, +:rename+ and +:typing+,
+      #   see {Field#initialize}.
+      #
+      # @yieldreturn [Object] the value, instead of +:value+
+      #
+      # @return [Object] the value stored
       def field(name, *rest, &)
         options = rest.last.is_a?(Hash) ? rest.pop : {}
         service = options.delete(:service)

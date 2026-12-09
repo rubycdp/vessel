@@ -1,9 +1,41 @@
 module Vessel
   class Cargo
+    include Callbacks
+    include Fieldable
+    extend Settings
+
     def self.run: (?Hash[Symbol, untyped]? settings) ?{ (Hash[Symbol, untyped] item) -> untyped } -> Engine
     def self.build_request: (url: String?, ?settings: Hash[Symbol, untyped], **untyped options) -> Request
     def self.start_requests: (?Hash[Symbol, untyped] settings) -> (Request | Array[Request])
 
+    attr_reader settings: Hash[Symbol, untyped]
+    attr_reader domain: String?
+    attr_reader response: Response?
+    attr_reader page: untyped
+    attr_reader size: Integer?
+
     def initialize: (?Response? response, ?settings: Hash[Symbol, untyped]) -> void
+    def css: (String selector) -> untyped
+    def at_css: (String selector) -> untyped
+    def xpath: (String selector) -> untyped
+    def at_xpath: (String selector) -> untyped
+    def absolute_url: (String relative, ?encode: bool) -> String
+    def join_url: (String head, String tail) -> String
+    def url_encode: (String uri) -> String
+    def url_decode: (String uri) -> String
+    def uri_encode: (String uri) -> String
+    def uri_decode: (String uri) -> String
+    def url: () -> untyped
+    def data: () -> Hash[Symbol, untyped]?
+    def attempt: () -> Integer
+    def body: () -> untyped
+    def raw: () -> String?
+    def parse: () ?{ (*untyped results) -> void } -> void
+
+    private
+
+    def request: (url: String, ?encode: bool, **untyped options) -> Request
   end
+
+  Crawler: singleton(Cargo)
 end

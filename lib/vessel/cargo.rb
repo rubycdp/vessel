@@ -6,6 +6,8 @@ require "vessel/cargo/settings"
 require "vessel/cargo/callbacks"
 
 module Vessel
+  # The base class of a crawler: settings declared on the class, handlers defined as
+  # instance methods yielding requests and items.
   class Cargo
     # Runs the crawler with a copy of its settings, the class settings are left
     # unchanged.
@@ -51,11 +53,54 @@ module Vessel
     extend Settings
     extend Forwardable
 
+    # @!method css(selector)
+    #   @see Response#css
+    # @!method at_css(selector)
+    #   @see Response#at_css
+    # @!method xpath(selector)
+    #   @see Response#xpath
+    # @!method at_xpath(selector)
+    #   @see Response#at_xpath
+    # @!method absolute_url(relative, encode: true)
+    #   @see Response#absolute_url
+    # @!method join_url(head, tail)
+    #   @see Response#join_url
+    # @!method url_encode(uri)
+    #   @see Response#url_encode
+    # @!method url_decode(uri)
+    #   @see Response#url_decode
+    # @!method uri_encode(uri)
+    #   @see Response#url_encode
+    # @!method uri_decode(uri)
+    #   @see Response#url_decode
+    # @!method url
+    #   @see Response#url
+    # @!method data
+    #   @see Response#data
+    # @!method attempt
+    #   @see Response#attempt
+    # @!method body
+    #   @see Response#body
+    # @!method raw
+    #   @see Response#raw
     delegate %i[at_css css at_xpath xpath absolute_url join_url
                 url url_encode url_decode uri_encode uri_decode
                 data attempt body raw] => :response
 
-    attr_reader :settings, :domain, :response, :page, :size
+    # @return [Hash] the settings of the run
+    attr_reader :settings
+
+    # @return [String, nil] the crawler's domain
+    attr_reader :domain
+
+    # @return [Response, nil] the response the handler is called with
+    attr_reader :response
+
+    # @return [Object, nil] the driver's native page
+    attr_reader :page
+
+    # @return [Integer, nil] the page size in bytes
+    attr_reader :size
 
     # @param [Response, nil] response
     #   The response the handler is called with, none for the callbacks.
@@ -69,17 +114,34 @@ module Vessel
       @size = response&.size
     end
 
+    # The default handler, called with the responses of the start urls.
+    #
+    # @yield [*results] Requests to schedule or items to process.
+    #
+    # @return [void]
     def parse
       raise NotImplementedError
     end
 
     private
 
+    # Builds a request for a handler to yield, with the delay, the cookies and the
+    # headers of the run.
+    #
+    # @param [String] url
+    #   Resolved against the url of the response.
+    # @param [Boolean] encode
+    #   Whether to encode the url first.
+    # @param [Hash] options
+    #   Passed to {Request#initialize}.
+    #
+    # @return [Request]
     def request(url:, encode: true, **options)
       url = absolute_url(url, encode: encode)
       self.class.build_request(url: url, settings: settings, **options)
     end
   end
 
+  # An alias of {Cargo}.
   Crawler = Cargo
 end

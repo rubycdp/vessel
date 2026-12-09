@@ -1,0 +1,8 @@
+module Vessel
+  class Cargo
+    class FieldType
+      def self.add: (*Symbol | String names) { (untyped value) -> untyped } -> void
+      def self.types: () -> Hash[Symbol, Proc]
+    end
+  end
+end

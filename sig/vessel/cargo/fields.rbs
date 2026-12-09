@@ -1,6 +1,19 @@
 module Vessel
   class Cargo
     class Fields
+      attr_reader service: Hash[Symbol, untyped]
+
+      def initialize: (?Hash[Symbol, untyped]? data) -> void
+      def []=: (Symbol | String key, untyped value) -> untyped
+      def []: (Symbol | String key) -> untyped
+      def values_at: (*Symbol args) -> Array[untyped]
+      def count: () -> Integer
+      def select: () { (Symbol key, untyped value) -> boolish } -> Hash[Symbol, untyped]
+      def zip: (Array[untyped] value) -> Array[untyped]
+      def key?: (Symbol value) -> bool
+      def keys: () -> Array[Symbol]
+      def to_h: () -> Hash[Symbol, untyped]
+      def each: () { ([Symbol, untyped]) -> void } -> Hash[Symbol, untyped]
     end
   end
 end
