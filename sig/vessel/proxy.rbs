@@ -1,0 +1,17 @@
+module Vessel
+  class Proxy
+    attr_reader proxies: Array[Hash[Symbol, untyped]]?
+
+    def next: () -> Hash[Symbol, untyped]?
+    def prepare: () -> bool
+  end
+
+  class RoundRobinProxy < Proxy
+    PROXIES: Array[Hash[Symbol, untyped]]
+
+    def initialize: () -> void
+  end
+
+  class ShuffledProxy < RoundRobinProxy
+  end
+end

@@ -4,6 +4,7 @@ require "forwardable"
 require "concurrent-ruby"
 
 module Vessel
+  # Visits the requests with the driver in a thread pool and queues the responses.
   class Scheduler
     extend Forwardable
 

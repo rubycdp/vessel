@@ -1,0 +1,8 @@
+module Vessel
+  class Cargo
+    module Fieldable
+      def fields: () -> Fields
+      def field: (Symbol | String name, *untyped rest) ?{ () -> untyped } -> untyped
+    end
+  end
+end

@@ -1,7 +1,35 @@
 module Vessel
   class Cargo
     module Settings
+      include Util
+
+      DELAY: Integer
+      START_URLS: Hash[String, Symbol]
+      MIDDLEWARE: Array[String]
+      MIN_THREADS: Integer
+      MAX_THREADS: Integer
+      NETWORK_ERROR_ATTEMPTS: Integer
+
+      def name: () -> String?
+      def domain: (String value) -> void
+      def start_urls: (*String | Array[String] | Hash[String, Symbol] url_handlers) -> void
+      def driver: (Symbol | String name, **untyped options) -> void
+      def delay: (Numeric | Range[Numeric] value) -> void
+      def headers: (Hash[String, String] value) -> void
+      def cookie: (
+        name: String, value: String, ?domain: String?, ?path: String?, ?httponly: bool?, ?secure: bool?,
+        ?expires: Integer?
+      ) -> void
+      def cookies: (*Hash[Symbol, untyped] | Array[Hash[Symbol, untyped]] value) -> void
+      def threads: (?min: Integer, ?max: Integer) -> void
+      def middleware: (*String classes) -> void
+      def proxy: (singleton(Proxy) klass) -> void
+      def blacklist: (Array[Regexp] patterns) -> void
+      def whitelist: (Array[Regexp] patterns) -> void
+      def network_error_attempts: (Integer value) -> void
+      def allow_cookies: (bool value) -> void
       def log_level: (Symbol | String value) -> void
+      def settings: () -> Hash[Symbol, untyped]
     end
   end
 end

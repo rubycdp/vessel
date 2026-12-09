@@ -1,0 +1,8 @@
+module Vessel
+  class Templator
+    TEMPLATES: String
+
+    def initialize: (String domain, Array[String] options) -> void
+    def build: () -> void
+  end
+end

@@ -14,6 +14,7 @@ module Vessel
     # * +errors+ - errors passed to {#on_error}
     # * +idling+ - whether the engine has nothing to do
     module Callbacks
+      # The seconds between two {#info} calls.
       INFO_INTERVAL = 4
 
       # Called before anything is scheduled.

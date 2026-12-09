@@ -1,4 +1,36 @@
 module Vessel
   class Response
+    attr_accessor rejected: bool
+    attr_reader url: untyped
+    attr_reader data: Hash[Symbol, untyped]?
+    attr_reader handler: Symbol | String
+    attr_reader page: untyped
+    attr_reader attempt: Integer
+    attr_reader cookies: Array[Hash[Symbol, untyped]]?
+
+    def initialize: (
+      handler: Symbol | String, ?url: untyped, ?data: Hash[Symbol, untyped]?,
+      ?page: Driver::Page?, ?attempt: Integer
+    ) -> void
+    def css: (String selector) -> untyped
+    def at_css: (String selector) -> untyped
+    def xpath: (String selector) -> untyped
+    def at_xpath: (String selector) -> untyped
+    def callback: () -> (Symbol | String)
+    def absolute_url: (String relative, ?encode: bool) -> String
+    def join_url: (String head, String tail) -> String
+    def url_encode: (String uri) -> String
+    def uri_encode: (String uri) -> String
+    def url_decode: (String uri) -> String
+    def uri_decode: (String uri) -> String
+    def body: () -> untyped
+    def raw: () -> String?
+    def sync_body: (?Numeric seconds) -> untyped
+    def close: () -> void
+    def stub?: () -> bool
+    def status: () -> Integer?
+    def headers: () -> Hash[String, String]?
+    def size: () -> Integer?
+    def ==: (Response other) -> bool
   end
 end

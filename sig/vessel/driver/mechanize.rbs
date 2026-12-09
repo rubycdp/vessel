@@ -1,0 +1,15 @@
+module Vessel
+  class Driver
+    module Mechanize
+      class Driver < ::Vessel::Driver
+        def create_page: (?proxy: Hash[Symbol, untyped]?) -> Page
+      end
+
+      class Page < ::Vessel::Driver::Page
+        attr_reader mechanize: untyped
+
+        def initialize: (untyped mechanize) -> void
+      end
+    end
+  end
+end

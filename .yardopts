@@ -1,0 +1,3 @@
+--exclude lib/vessel/skeleton
+--exclude lib/vessel/templates
+lib/**/*.rb

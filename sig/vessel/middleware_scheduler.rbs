@@ -1,4 +1,16 @@
 module Vessel
   class MiddlewareScheduler
+    attr_reader settings: Hash[Symbol, untyped]
+    attr_reader middlewares: Array[Middleware | Proc]
+
+    def initialize: (Hash[Symbol, untyped] settings) ?{ (Hash[Symbol, untyped] hash, Cargo::Fields | Hash[Symbol, untyped] fields) -> untyped } -> void
+    def call: (Cargo::Fields | Hash[Symbol, untyped] fields) -> untyped
+    def pool: () -> untyped
+    def idle?: (?after: bool) -> bool
+    def stop: () -> void
+    def force_kill: () -> void
+    def scheduled_task_count: () -> Integer
+    def completed_task_count: () -> Integer
+    def queue_length: () -> Integer
   end
 end

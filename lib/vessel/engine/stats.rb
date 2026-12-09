@@ -2,6 +2,7 @@
 
 module Vessel
   class Engine
+    # The counters of a run, passed to the callbacks.
     module Stats
       private
 

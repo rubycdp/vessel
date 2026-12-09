@@ -1,0 +1,13 @@
+module Vessel
+  class Loader
+    attr_reader crawlers: Hash[String, singleton(Cargo)]
+
+    def initialize: () -> void
+    def templator: () -> singleton(Templator)
+    def load_crawlers: () -> void
+    def load_crawler: (String name) -> bool?
+    def register: (String name, singleton(Cargo) klass) -> Hash[String, singleton(Cargo)]
+    def find_crawler: (String name) -> singleton(Cargo)?
+    def list_crawlers: () -> Array[String]
+  end
+end

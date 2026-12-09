@@ -1,0 +1,15 @@
+module Vessel
+  class Cargo
+    class Field
+      attr_reader name: Symbol
+      attr_reader value: untyped
+      attr_reader block: Proc?
+      attr_reader typing: Proc?
+
+      def initialize: (
+        name: Symbol | String, value: untyped, context: Cargo, ?rename: Hash[String, Symbol]?, ?typing: bool
+      ) ?{ () -> untyped } -> void
+      def apply: () -> untyped
+    end
+  end
+end

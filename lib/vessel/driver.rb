@@ -5,6 +5,7 @@ require "vessel/driver/page"
 require "vessel/driver/registry"
 
 module Vessel
+  # The base class of the drivers that load pages, see {Page} for the pages they create.
   class Driver
     # Registers the driver under a name for the +driver+ setting.
     #
