@@ -1,0 +1,11 @@
+module Vessel
+  class Middleware
+    class InvalidItemError < RuntimeError
+    end
+
+    attr_reader settings: Hash[Symbol, untyped]
+
+    def initialize: (Hash[Symbol, untyped] settings) -> void
+    def call: (Hash[Symbol, untyped] hash, Cargo::Fields | Hash[Symbol, untyped] fields) -> Hash[Symbol, untyped]
+  end
+end

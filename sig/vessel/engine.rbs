@@ -1,5 +1,14 @@
 module Vessel
   class Engine
+    type counter = :req_enqueued | :res_dequeued | :res_handled | :item_pipelined | :item_processed
+                 | :item_sent | :item_rejected | :errors
+
+    type stats = {
+      req_enqueued: Integer, res_dequeued: Integer, res_handled: Integer,
+      item_pipelined: Integer, item_processed: Integer, item_sent: Integer,
+      item_rejected: Integer, errors: Integer, idling: bool
+    }
+
     module Stats
     end
 

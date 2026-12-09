@@ -2,6 +2,17 @@
 
 module Vessel
   class Cargo
+    # Hooks into the run, override them in a crawler. The stats they get hold:
+    #
+    # * +req_enqueued+ - requests scheduled
+    # * +res_dequeued+ - responses taken by the engine
+    # * +res_handled+ - responses handled by a handler
+    # * +item_pipelined+ - items sent to the middleware
+    # * +item_processed+ - items that went through the middleware
+    # * +item_sent+ - items accepted by the middleware
+    # * +item_rejected+ - items rejected by the middleware
+    # * +errors+ - errors passed to {#on_error}
+    # * +idling+ - whether the engine has nothing to do
     module Callbacks
       INFO_INTERVAL = 4
 
@@ -20,7 +31,7 @@ module Vessel
       # Called on every stats counter change.
       #
       # @param [Symbol] _counter
-      #   The name of the counter that changed.
+      #   The name of the counter that changed, any key of the stats but +idling+.
       #
       # @param [Hash{Symbol => Integer, Boolean}] _stats
       #

@@ -3,6 +3,7 @@
 require "spec_helper"
 require "support/server"
 require "support/crawl_process"
+require "support/net_http_driver"
 
 module Vessel
   describe Cargo do
@@ -127,12 +128,18 @@ module Vessel
       it("crawls the other pages after a handler raises") { expect(titles_next_to_broken_page).to eq(["Page 3"]) }
       it("passes a request that keeps failing to on_error") { expect(urls_failed_on_closed_port).to match([local_url]) }
       it("logs the error with the default on_error") { expect(errors_logged_on_broken_page).to include(/broken page/) }
+      it("passes every stats counter to the callbacks") { expect(stats_after_crawl.keys).to eq(stats_keys) }
       it("counts the errors in the stats") { expect(stats_after_broken_page).to include(errors: 1) }
       it("re-raises the error on_error raises") { expect { abort_on_broken_page }.to raise_error("broken page") }
       it("calls the stop callbacks when on_error raises") { expect(callbacks_on_abort).to eq(%i[after before_stop]) }
       it("logs at the level of the log_level setting") { expect(log_of_crawl(:debug)).to include(debug_line) }
       it("puts the log level back after the run") { expect(log_level_after_crawl(:debug)).to eq(::Logger::INFO) }
       it("prefers VESSEL_LOG_LEVEL to the log_level setting") { expect(log_of_crawl(:debug, "warn")).to be_empty }
+
+      it("crawls with a custom driver") { expect(crawl_with_custom_driver).to match(every_page) }
+      it("chains the middleware in order") { expect(middleware_calls.first.first).to include(tag: "pages") }
+      it("passes the yielded item to every middleware") { expect(middleware_calls.first.last).not_to have_key(:tag) }
+      it("counts the items a middleware rejects") { expect(stats_after_rejecting_items).to include(item_rejected: 1) }
 
       context "with the ferrum driver" do
         before { crawler.driver(:ferrum) }
@@ -188,6 +195,41 @@ module Vessel
         crawler.start_urls(*(urls.empty? ? server.url("/pages/1") : urls))
         crawler.run(settings) { |i| items << i }
         items.sort_by { |i| i[:title] }
+      end
+
+      def crawl_with_custom_driver
+        crawler.driver(:net_http)
+        crawl
+      end
+
+      def middleware_calls
+        calls = []
+        stub_const("TagItem", Class.new(Middleware) { def call(hash, _) = hash.merge(tag: settings[:domain]) })
+        stub_const("RecordItem", Class.new(Middleware) do
+          define_method(:call) do |hash, fields|
+            calls << [hash, fields.to_h]
+            hash
+          end
+        end)
+        crawler.domain("pages")
+        crawler.middleware("TagItem", "RecordItem")
+        crawl_page_without_block
+        calls
+      end
+
+      def stats_after_rejecting_items
+        stats = {}
+        stub_const("RejectItem", Class.new(Middleware) { def call(*) = raise(Middleware::InvalidItemError) })
+        crawler.middleware("RejectItem")
+        crawler.define_method(:after) { |s| stats.merge!(s) }
+        crawl_page_without_block
+        stats
+      end
+
+      def crawl_page_without_block
+        crawler.driver(:mechanize)
+        crawler.start_urls(server.url("/pages/3"))
+        crawler.run
       end
 
       def runtime_settings_sent
@@ -284,6 +326,18 @@ module Vessel
         allow(Logger.instance).to receive(:error) { |m| logged << m }
         crawl_broken_page
         logged
+      end
+
+      def stats_after_crawl
+        stats = {}
+        crawler.driver(:mechanize)
+        crawler.define_method(:after) { |s| stats.merge!(s) }
+        crawl
+        stats
+      end
+
+      def stats_keys
+        %i[req_enqueued res_dequeued res_handled item_pipelined item_processed item_sent item_rejected errors idling]
       end
 
       def stats_after_broken_page

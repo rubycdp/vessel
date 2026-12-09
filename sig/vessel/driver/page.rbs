@@ -1,0 +1,29 @@
+module Vessel
+  class Driver
+    class Page
+      interface _Cookie
+        def name: () -> String
+        def value: () -> String
+        def domain: () -> String?
+        def path: () -> String?
+        def httponly?: () -> bool
+        def secure?: () -> bool
+        def expires: () -> untyped
+      end
+
+      def go_to: (String url) -> void
+      def close: () -> void
+      def page: () -> untyped
+      def body: () -> String?
+      def status: () -> Integer?
+      def size: () -> Integer?
+      def current_url: () -> String?
+      def headers: () -> Hash[String, String]?
+      def headers=: (Hash[String, String] headers) -> void
+      def cookies: () -> Array[_Cookie]
+      def cookies=: (Array[Hash[Symbol, untyped]] cookies) -> void
+      def blacklist=: (Array[Regexp] patterns) -> void
+      def whitelist=: (Array[Regexp] patterns) -> void
+    end
+  end
+end

@@ -4,10 +4,10 @@ module Vessel
       INFO_INTERVAL: Integer
 
       def before_start: () -> void
-      def before: (Hash[Symbol, Integer | bool] _stats) -> void
-      def after_change: (Symbol _counter, Hash[Symbol, Integer | bool] _stats) -> void
-      def info: (Hash[Symbol, Integer | bool] stats) -> void
-      def after: (Hash[Symbol, Integer | bool] _stats) -> void
+      def before: (Engine::stats _stats) -> void
+      def after_change: (Engine::counter _counter, Engine::stats _stats) -> void
+      def info: (Engine::stats stats) -> void
+      def after: (Engine::stats _stats) -> void
       def before_stop: () -> void
       def on_error: (Request request, StandardError error) ?{ (*untyped results) -> void } -> void
     end

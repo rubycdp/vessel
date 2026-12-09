@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0 (unreleased)
+
+### Removed
+
+* `Vessel::Driver::Page#full_response`, nothing used it.
+
 ## 0.5.0 (2026-12-09)
 
 ### Breaking
