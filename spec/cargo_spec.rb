@@ -136,6 +136,9 @@ module Vessel
       it("prefers VESSEL_LOG_LEVEL to the log_level setting") { expect(log_of_crawl(:debug, "warn")).to be_empty }
 
       it("crawls with a custom driver") { expect(crawl_with_custom_driver).to match(every_page) }
+      it("chains the middleware in order") { expect(middleware_calls.first.first).to include(tag: "pages") }
+      it("passes the yielded item to every middleware") { expect(middleware_calls.first.last).not_to have_key(:tag) }
+      it("counts the items a middleware rejects") { expect(stats_after_rejecting_items).to include(item_rejected: 1) }
 
       context "with the ferrum driver" do
         before { crawler.driver(:ferrum) }
@@ -196,6 +199,36 @@ module Vessel
       def crawl_with_custom_driver
         crawler.driver(:net_http)
         crawl
+      end
+
+      def middleware_calls
+        calls = []
+        stub_const("TagItem", Class.new(Middleware) { def call(hash, _) = hash.merge(tag: settings[:domain]) })
+        stub_const("RecordItem", Class.new(Middleware) do
+          define_method(:call) do |hash, fields|
+            calls << [hash, fields.to_h]
+            hash
+          end
+        end)
+        crawler.domain("pages")
+        crawler.middleware("TagItem", "RecordItem")
+        crawl_page_without_block
+        calls
+      end
+
+      def stats_after_rejecting_items
+        stats = {}
+        stub_const("RejectItem", Class.new(Middleware) { def call(*) = raise(Middleware::InvalidItemError) })
+        crawler.middleware("RejectItem")
+        crawler.define_method(:after) { |s| stats.merge!(s) }
+        crawl_page_without_block
+        stats
+      end
+
+      def crawl_page_without_block
+        crawler.driver(:mechanize)
+        crawler.start_urls(server.url("/pages/3"))
+        crawler.run
       end
 
       def runtime_settings_sent

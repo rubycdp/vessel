@@ -1,0 +1,6 @@
+module Vessel
+  class Cargo
+    class Fields
+    end
+  end
+end
