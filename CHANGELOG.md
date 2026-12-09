@@ -2,9 +2,17 @@
 
 ## 0.5.0 (unreleased)
 
+### Breaking
+
+* Logs go to `$stderr` at the info level instead of `$stdout` at the debug
+  level, and `$stdout.sync` is no longer set globally.
+
 ### Added
 
 * An `errors` stats counter.
+* The log level can be set with the `log_level` setting, the `VESSEL_LOG_LEVEL`
+  environment variable or the `--log-level` CLI option.
+* `Vessel.logger=` to log somewhere else.
 
 ### Changed
 

@@ -10,15 +10,15 @@ module Vessel
 
       delegate %i[debug info warn error] => :instance
 
+      # @return [::Logger] the logger Vessel logs to
       attr_writer :instance
 
+      # The logger Vessel logs to, by default to +$stderr+ at the level from the
+      # +VESSEL_LOG_LEVEL+ environment variable or at the info level.
+      #
+      # @return [::Logger]
       def instance
-        @instance ||= begin
-          $stdout.sync = true
-          instance = ::Logger.new($stdout)
-          instance.level = ::Logger::DEBUG
-          instance
-        end
+        @instance ||= ::Logger.new($stderr, level: ENV.fetch("VESSEL_LOG_LEVEL", "info"))
       end
     end
   end

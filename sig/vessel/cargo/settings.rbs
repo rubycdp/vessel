@@ -1,0 +1,7 @@
+module Vessel
+  class Cargo
+    module Settings
+      def log_level: (Symbol | String value) -> void
+    end
+  end
+end

@@ -113,6 +113,7 @@ useful:
 | [`proxy`](#proxy) | Proxy rotation class |
 | [`blacklist` / `whitelist`](#blacklist-and-whitelist) | Patterns of the resources to block or to allow |
 | [`network_error_attempts`](#network_error_attempts) | How many times a request is retried on a network error |
+| [`log_level`](#logging) | Level Vessel logs at during the run |
 
 Every setting can also be passed at runtime to `.run`, which merges it on top of
 the class-level ones:
@@ -445,11 +446,13 @@ The stats hash holds `req_enqueued`, `res_dequeued`, `res_handled`,
 
 ## Logging
 
-Vessel logs to `$stdout` at the debug level. Pass your own logger to change
-that:
+Vessel logs to `$stderr` at the info level, so `$stdout` is left to your items.
+Set the level with the `log_level` setting, the `VESSEL_LOG_LEVEL` environment
+variable or the `--log-level` CLI option, the last two take precedence over the
+setting. Pass your own logger to log somewhere else:
 
 ```ruby
-Vessel::Logger.instance = Logger.new("log/vessel.log", level: Logger::INFO)
+Vessel.logger = Logger.new("log/vessel.log")
 ```
 
 

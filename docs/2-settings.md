@@ -28,6 +28,7 @@ end
 | [`delay`](#delayvalue) | Seconds (or a range) to wait between requests |
 | [`threads`](#threadsmin-1-max-processor_count) | Min and max size of the thread pools |
 | [`network_error_attempts`](#network_error_attemptsvalue) | How many times a request is retried on a network error |
+| [`log_level`](#log_levelvalue) | Level Vessel logs at during the run |
 | [`headers`](/docs/vessel/headers-cookies#headers) | Request headers |
 | [`cookie` / `cookies`](/docs/vessel/headers-cookies#cookies) | Cookies to set before a request |
 | [`allow_cookies`](/docs/vessel/headers-cookies#allow_cookiesvalue) | Whether cookies received from a page are kept for the next requests |
@@ -130,3 +131,15 @@ How many times a url is retried when the driver raises a network error, e.g. a
 timeout, a socket error or a bad status. Every attempt loads the url in a new
 page. Defaults to `5`. When the attempts are exhausted the error is passed
 to the [`on_error`](/docs/vessel/callbacks#on_errorrequest-error) callback.
+
+#### log_level(value)
+
+```ruby
+class MyScraper < Vessel::Cargo
+  log_level :debug
+end
+```
+
+The level Vessel logs at during the run: `:debug`, `:info`, `:warn` or `:error`.
+Defaults to `:info`, `VESSEL_LOG_LEVEL` and `--log-level` take precedence over it,
+see [logging](/docs/vessel/logging).

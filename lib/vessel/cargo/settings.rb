@@ -84,6 +84,17 @@ module Vessel
         settings[:allow_cookies] = value
       end
 
+      # Sets the level Vessel logs at during the run, +VESSEL_LOG_LEVEL+ takes
+      # precedence over it.
+      #
+      # @param [Symbol, String] value
+      #   +:debug+, +:info+, +:warn+ or +:error+.
+      #
+      # @return [void]
+      def log_level(value)
+        settings[:log_level] = value
+      end
+
       def settings
         @settings ||= if superclass.respond_to?(:settings)
                         deep_clone(superclass.settings)
@@ -94,7 +105,7 @@ module Vessel
                           driver_name: :ferrum, driver_options: {}, headers: nil,
                           cookies: nil, allow_cookies: true, proxy: nil,
                           blacklist: nil, whitelist: nil, domain: nil,
-                          network_error_attempts: NETWORK_ERROR_ATTEMPTS
+                          network_error_attempts: NETWORK_ERROR_ATTEMPTS, log_level: nil
                         }
                       end
       end

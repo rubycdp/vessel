@@ -25,6 +25,20 @@ module Vessel
     def loader
       @loader ||= Loader.new
     end
+
+    # @return [::Logger] the logger Vessel logs to
+    def logger
+      Logger.instance
+    end
+
+    # Replaces the logger Vessel logs to.
+    #
+    # @param [::Logger] logger
+    #
+    # @return [void]
+    def logger=(logger)
+      Logger.instance = logger
+    end
   end
 end
 

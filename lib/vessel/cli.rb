@@ -31,6 +31,7 @@ module Vessel
     end
 
     desc "start NAME", "Start crawling given name."
+    method_option :log_level, type: :string, desc: "Log at debug, info, warn or error, overrides VESSEL_LOG_LEVEL."
     def start(name)
       crawler = find_crawler(name)
       engine = Engine.new(crawler)
@@ -39,6 +40,7 @@ module Vessel
 
     desc "parse NAME URL CALLBACK --data=key:value", "Parse given url and call a callback with response."
     method_option :data, type: :hash, default: {}, required: false
+    method_option :log_level, type: :string, desc: "Log at debug, info, warn or error, overrides VESSEL_LOG_LEVEL."
     def parse(name, url, callback)
       crawler = find_crawler(name)
       engine = Engine.new(crawler)
@@ -64,6 +66,7 @@ module Vessel
     private
 
     def find_crawler(name)
+      ENV["VESSEL_LOG_LEVEL"] = options[:log_level] if options[:log_level]
       Vessel.boot
       Vessel.loader.load_crawler(name)
       crawler = Vessel.loader.find_crawler(name)

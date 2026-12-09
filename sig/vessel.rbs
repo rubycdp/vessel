@@ -1,0 +1,4 @@
+module Vessel
+  def self.logger: () -> ::Logger
+  def self.logger=: (::Logger logger) -> void
+end

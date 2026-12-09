@@ -2,6 +2,8 @@
 
 require "vessel"
 
+$stdout.sync = true
+
 class SlowPagesCrawler < Vessel::Cargo
   driver :mechanize
   threads max: 1

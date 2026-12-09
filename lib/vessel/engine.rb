@@ -45,11 +45,12 @@ module Vessel
 
     # Runs the crawl until no requests and no items are left, or until it's stopped.
     # The first SIGINT or SIGTERM calls {#stop}, the second one {#kill}, and the
-    # previous signal handlers are restored when the run ends.
+    # previous signal handlers are restored when the run ends. The logger is set to
+    # the +log_level+ setting or +VESSEL_LOG_LEVEL+ during the run.
     #
     # @return [void]
     def run
-      with_signal_traps do
+      within_run do
         crawler_class.new.before_start
         crawler_class.new.before(stats)
         @info_task = Concurrent::TimerTask.execute(execution_interval: crawler_class::INFO_INTERVAL) do
@@ -75,7 +76,7 @@ module Vessel
     #
     # @return [void]
     def parse(url, handler, data = nil)
-      with_signal_traps do
+      within_run do
         request = crawler_class.build_request(url: url, handler: handler, data: data)
         schedule(request)
         event_loop
@@ -208,6 +209,21 @@ module Vessel
       end
 
       @queue.close if engine_and_scheduler_idle? && middleware_scheduler.idle?(after: true)
+    end
+
+    def within_run(&)
+      with_signal_traps { with_log_level(&) }
+    end
+
+    def with_log_level
+      level = ENV.fetch("VESSEL_LOG_LEVEL", settings[:log_level])
+      return yield unless level
+
+      previous = Logger.instance.level
+      Logger.instance.level = level
+      yield
+    ensure
+      Logger.instance.level = previous if previous
     end
 
     def with_signal_traps
