@@ -96,10 +96,6 @@ module Vessel
       def whitelist=(patterns)
         raise NotImplementedError
       end
-
-      def full_response
-        [status, headers, body]
-      end
     end
   end
 end
