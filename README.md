@@ -105,7 +105,6 @@ Runnable crawlers for [quotes.toscrape.com](https://quotes.toscrape.com) live in
 | [ferrum.rb](examples/ferrum.rb) | Chrome with the default `:ferrum` driver, following the pagination of a tag |
 | [mechanize.rb](examples/mechanize.rb) | Plain HTTP with the `:mechanize` driver, a second handler for the author pages, each visited once |
 | [javascript.rb](examples/javascript.rb) | A page written by JavaScript, crawled with both drivers: Chrome finds the quotes, Mechanize doesn't |
-| [custom_driver.rb](examples/custom_driver.rb) | A driver of your own on top of `Net::HTTP` and Nokogiri |
 
 Run one from a checkout of the repository with `bundle exec ruby examples/ferrum.rb`.
 
