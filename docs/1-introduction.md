@@ -81,15 +81,18 @@ items, see [Logging](/docs/vessel/logging).
 `Vessel::Crawler` is an alias for `Vessel::Cargo`, both names work.
 
 More runnable crawlers live in
-[examples](https://github.com/rubycdp/vessel/tree/main/examples):
+[examples](https://github.com/rubycdp/vessel/tree/main/examples). They crawl
+sandbox sites made for scraping practice, so they keep working:
 
-| Example | What it shows |
-| --- | --- |
-| [ferrum.rb](https://github.com/rubycdp/vessel/blob/main/examples/ferrum.rb) | Chrome with the default `:ferrum` driver, following the pagination of a tag |
-| [mechanize.rb](https://github.com/rubycdp/vessel/blob/main/examples/mechanize.rb) | Plain HTTP with the `:mechanize` driver, a second handler for the author pages, each visited once |
-| [javascript.rb](https://github.com/rubycdp/vessel/blob/main/examples/javascript.rb) | A page written by JavaScript, crawled with both drivers: Chrome finds the quotes, Mechanize doesn't |
+| Example | Site | Driver | What it shows |
+| --- | --- | --- | --- |
+| [quotes_toscrape.rb](https://github.com/rubycdp/vessel/blob/main/examples/quotes_toscrape.rb) | [quotes.toscrape.com](https://quotes.toscrape.com) | `:ferrum` | Following the pagination of a tag |
+| [quotes_toscrape_js.rb](https://github.com/rubycdp/vessel/blob/main/examples/quotes_toscrape_js.rb) | [quotes.toscrape.com](https://quotes.toscrape.com/js/) | both | A page written by JavaScript: Chrome finds the quotes, Mechanize doesn't |
+| [books_toscrape.rb](https://github.com/rubycdp/vessel/blob/main/examples/books_toscrape.rb) | [books.toscrape.com](https://books.toscrape.com) | `:mechanize` | A second handler for the book pages, passing the rating along with `data:` |
+| [scrapethissite_hockey.rb](https://github.com/rubycdp/vessel/blob/main/examples/scrapethissite_hockey.rb) | [scrapethissite.com](https://www.scrapethissite.com/pages/forms/) | `:mechanize` | Search results from a query in the url, over several pages |
+| [scrapethissite_films.rb](https://github.com/rubycdp/vessel/blob/main/examples/scrapethissite_films.rb) | [scrapethissite.com](https://www.scrapethissite.com/pages/ajax-javascript/) | `:ferrum` | Rows loaded by AJAX after the page, read with `response.sync_body` |
 
-Run one from a checkout of the repository with `bundle exec ruby examples/ferrum.rb`.
+Run one from a checkout of the repository with `bundle exec ruby examples/quotes_toscrape.rb`.
 
 ## How it works
 

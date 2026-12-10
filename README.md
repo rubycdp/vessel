@@ -97,16 +97,18 @@ lightweight and speedy.
 
 ## Examples
 
-Runnable crawlers for [quotes.toscrape.com](https://quotes.toscrape.com) live in
-[examples](examples):
+Runnable crawlers live in [examples](examples). They crawl sandbox sites made for
+scraping practice, so they keep working:
 
-| Example | What it shows |
-| --- | --- |
-| [ferrum.rb](examples/ferrum.rb) | Chrome with the default `:ferrum` driver, following the pagination of a tag |
-| [mechanize.rb](examples/mechanize.rb) | Plain HTTP with the `:mechanize` driver, a second handler for the author pages, each visited once |
-| [javascript.rb](examples/javascript.rb) | A page written by JavaScript, crawled with both drivers: Chrome finds the quotes, Mechanize doesn't |
+| Example | Site | Driver | What it shows |
+| --- | --- | --- | --- |
+| [quotes_toscrape.rb](examples/quotes_toscrape.rb) | [quotes.toscrape.com](https://quotes.toscrape.com) | `:ferrum` | Following the pagination of a tag |
+| [quotes_toscrape_js.rb](examples/quotes_toscrape_js.rb) | [quotes.toscrape.com](https://quotes.toscrape.com/js/) | both | A page written by JavaScript: Chrome finds the quotes, Mechanize doesn't |
+| [books_toscrape.rb](examples/books_toscrape.rb) | [books.toscrape.com](https://books.toscrape.com) | `:mechanize` | A second handler for the book pages, passing the rating along with `data:` |
+| [scrapethissite_hockey.rb](examples/scrapethissite_hockey.rb) | [scrapethissite.com](https://www.scrapethissite.com/pages/forms/) | `:mechanize` | Search results from a query in the url, over several pages |
+| [scrapethissite_films.rb](examples/scrapethissite_films.rb) | [scrapethissite.com](https://www.scrapethissite.com/pages/ajax-javascript/) | `:ferrum` | Rows loaded by AJAX after the page, read with `response.sync_body` |
 
-Run one from a checkout of the repository with `bundle exec ruby examples/ferrum.rb`.
+Run one from a checkout of the repository with `bundle exec ruby examples/quotes_toscrape.rb`.
 
 
 ## Settings
