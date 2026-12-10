@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 (unreleased)
+## 1.0.0 (2026-12-10)
 
 [Upgrading to 1.0](docs/14-upgrading.md) lists every breaking change since 0.3.
 
