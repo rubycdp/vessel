@@ -108,7 +108,16 @@ scraping practice, so they keep working:
 | [scrapethissite_hockey.rb](examples/scrapethissite_hockey.rb) | [scrapethissite.com](https://www.scrapethissite.com/pages/forms/) | `:mechanize` | Search results from a query in the url, over several pages |
 | [scrapethissite_films.rb](examples/scrapethissite_films.rb) | [scrapethissite.com](https://www.scrapethissite.com/pages/ajax-javascript/) | `:ferrum` | Rows loaded by AJAX after the page, read with `response.sync_body` |
 
-Run one from a checkout of the repository with `bundle exec ruby examples/quotes_toscrape.rb`.
+To run them, clone the repository and install the gems, the Gemfile includes
+Mechanize. The `:ferrum` examples also need Chrome installed.
+
+```shell
+git clone https://github.com/rubycdp/vessel.git && cd vessel
+bundle install
+bundle exec ruby examples/books_toscrape.rb > books.json
+```
+
+Items go to `$stdout` as JSON and the log to `$stderr`.
 
 
 ## Settings
