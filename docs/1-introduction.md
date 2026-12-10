@@ -90,7 +90,7 @@ sandbox sites made for scraping practice, so they keep working:
 | [quotes_toscrape_js.rb](https://github.com/rubycdp/vessel/blob/main/examples/quotes_toscrape_js.rb) | [quotes.toscrape.com](https://quotes.toscrape.com/js/) | both | A page written by JavaScript: Chrome finds the quotes, Mechanize doesn't |
 | [books_toscrape.rb](https://github.com/rubycdp/vessel/blob/main/examples/books_toscrape.rb) | [books.toscrape.com](https://books.toscrape.com) | `:mechanize` | A second handler for the book pages, passing the rating along with `data:` |
 | [scrapethissite_hockey.rb](https://github.com/rubycdp/vessel/blob/main/examples/scrapethissite_hockey.rb) | [scrapethissite.com](https://www.scrapethissite.com/pages/forms/) | `:mechanize` | Search results from a query in the url, over several pages |
-| [scrapethissite_films.rb](https://github.com/rubycdp/vessel/blob/main/examples/scrapethissite_films.rb) | [scrapethissite.com](https://www.scrapethissite.com/pages/ajax-javascript/) | `:ferrum` | Rows loaded by AJAX after the page, read with `response.sync_body` |
+| [scrapethissite_films.rb](https://github.com/rubycdp/vessel/blob/main/examples/scrapethissite_films.rb) | [scrapethissite.com](https://www.scrapethissite.com/pages/ajax-javascript/) | `:ferrum` | Waiting in Chrome for the rows loaded by AJAX after the page |
 
 To run them, clone the repository and install the gems, the Gemfile includes
 Mechanize. The `:ferrum` examples also need Chrome installed.
