@@ -65,7 +65,7 @@ class QuotesToScrapeCom < Vessel::Cargo
     next_page = at_xpath("//li[@class='next']/a[@href]")
     return unless next_page
 
-    yield request(url: absolute_url(next_page[:href]), handler: :parse)
+    yield request(url: absolute_url(next_page.attribute("href").to_s), handler: :parse)
   end
 end
 
@@ -76,9 +76,8 @@ puts JSON.generate(quotes)
 
 Save this to `quotes.rb` file and run `bundle exec ruby quotes.rb > quotes.json`.
 When this finishes you will have a list of the quotes in JSON format in the
-`quotes.json` file. Vessel logs to `$stdout` at the debug level by default, so
-either send the log somewhere else (see [Logging](#logging)) or write your items
-to a file instead of `$stdout`.
+`quotes.json` file. Vessel logs to `$stderr`, so the log doesn't end up in your
+items, see [Logging](#logging).
 
 How it all works? First Vessel using the driver goes to one or more urls in
 `start_urls`, in our case it's only one. After the page is loaded with all the
@@ -94,6 +93,31 @@ them to the driver which will load pages in parallel. Thus crawler is
 lightweight and speedy.
 
 `Vessel::Crawler` is an alias for `Vessel::Cargo`, both names work.
+
+
+## Examples
+
+Runnable crawlers live in [examples](examples). They crawl sandbox sites made for
+scraping practice, so they keep working:
+
+| Example | Site | Driver | What it shows |
+| --- | --- | --- | --- |
+| [quotes_toscrape.rb](examples/quotes_toscrape.rb) | [quotes.toscrape.com](https://quotes.toscrape.com) | `:ferrum` | Following the pagination of a tag |
+| [quotes_toscrape_js.rb](examples/quotes_toscrape_js.rb) | [quotes.toscrape.com](https://quotes.toscrape.com/js/) | both | A page written by JavaScript: Chrome finds the quotes, Mechanize doesn't |
+| [books_toscrape.rb](examples/books_toscrape.rb) | [books.toscrape.com](https://books.toscrape.com) | `:mechanize` | A second handler for the book pages, passing the rating along with `data:` |
+| [scrapethissite_hockey.rb](examples/scrapethissite_hockey.rb) | [scrapethissite.com](https://www.scrapethissite.com/pages/forms/) | `:mechanize` | Search results from a query in the url, over several pages |
+| [scrapethissite_films.rb](examples/scrapethissite_films.rb) | [scrapethissite.com](https://www.scrapethissite.com/pages/ajax-javascript/) | `:ferrum` | Rows loaded by AJAX after the page, read with `response.sync_body` |
+
+To run them, clone the repository and install the gems, the Gemfile includes
+Mechanize. The `:ferrum` examples also need Chrome installed.
+
+```shell
+git clone https://github.com/rubycdp/vessel.git && cd vessel
+bundle install
+bundle exec ruby examples/books_toscrape.rb > books.json
+```
+
+Items go to `$stdout` as JSON and the log to `$stderr`.
 
 
 ## Settings
@@ -346,8 +370,8 @@ faster when you extract a lot of nodes and don't need to interact with the page.
 
 Keep in mind that the nodes you get back come from the driver, `Ferrum::Node` or
 `Nokogiri::XML::Node`, and the two don't have the same api. Read the attributes
-with `node[:href]`, that one works everywhere, `node.attribute(:href)` only works
-on the live Chrome page.
+with `node.attribute("href").to_s`, that one works with both, `node[:href]` only
+works on a Nokogiri node.
 
 
 ## Fields
